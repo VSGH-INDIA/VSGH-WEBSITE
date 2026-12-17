@@ -1,3 +1,5 @@
+import { publicMenu } from "@/cms/navigation";
+import { headers } from "next/headers";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -29,6 +31,7 @@ const mono = IBM_Plex_Mono({
 // Vercel keeps local and self-hosted verification free of false 404 errors.
 const isVercelRuntime = process.env.VERCEL === "1";
 
+export const dynamic = "force-dynamic";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -64,29 +67,31 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const privatePage = (await headers()).get("x-vsgh-private") === "1";
+  const menu = privatePage ? null : await publicMenu();
   return (
     <html
       lang="en"
       className={`${sans.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
-        <ScrollReveal />
+        {!privatePage && <ScrollReveal />}
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--vsgh-z-skip)] focus:bg-inverse focus:px-4 focus:py-2 focus:text-inverse-fg"
         >
           Skip to content
         </a>
-        <SiteHeader />
+        {menu && <SiteHeader primary={menu.primary} paths={menu.paths} />}
         {children}
-        <SiteFooter />
-        {isVercelRuntime ? <Analytics /> : null}
-        {isVercelRuntime ? <SpeedInsights /> : null}
+        {menu && <SiteFooter links={menu.footer} />}
+        {isVercelRuntime && !privatePage ? <Analytics /> : null}
+        {isVercelRuntime && !privatePage ? <SpeedInsights /> : null}
       </body>
     </html>
   );

@@ -1,5 +1,7 @@
 # CMS
 
+> Website 1.x historical record. The networking-first V2 branch uses the [V2 implementation record](implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md) and [custom CMS architecture](cms-v2/ARCHITECTURE.md) for current development.
+
 Approved CMS: Sanity Growth (WEB-043).
 
 Administration surface: **Sanity Studio** (`npm run studio`, port 3333). It is not a public vsghindia.com route and is not mounted at `/admin`.

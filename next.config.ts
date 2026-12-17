@@ -5,16 +5,13 @@ const isProduction = process.env.VERCEL_ENV === "production";
 const isDevelopment = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   images: {
     dangerouslyAllowSVG: false,
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
-      },
-    ],
+    remotePatterns: [],
+    localPatterns: [{ pathname: "/images/**", search: "" }],
   },
   async headers() {
     return [

@@ -1,0 +1,6 @@
+{
+  "extends":"../../tsconfig.json",
+  "compilerOptions":{"paths":{"@/sanity/*":["./src/sanity/*"],"@/*":["../../src/*"]}},
+  "include":["**/*.ts","**/*.tsx"],
+  "exclude":["node_modules"]
+}

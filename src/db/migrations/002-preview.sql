@@ -1,0 +1,1 @@
+CREATE TABLE previews(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),session_id uuid NOT NULL REFERENCES sessions ON DELETE CASCADE,document_id uuid NOT NULL,version integer NOT NULL,expires timestamptz NOT NULL DEFAULT now()+interval '10 minutes',FOREIGN KEY(document_id,version) REFERENCES revisions);

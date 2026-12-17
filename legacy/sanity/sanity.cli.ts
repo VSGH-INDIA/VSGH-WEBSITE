@@ -20,7 +20,7 @@ export default defineCliConfig({
   vite: {
     resolve: {
       alias: {
-        "@": resolve(projectRoot, "src"),
+        "@/sanity":resolve(projectRoot,"src/sanity"), "@": resolve(projectRoot, "../../src"),
       },
     },
   },

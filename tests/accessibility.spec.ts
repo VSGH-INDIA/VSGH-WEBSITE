@@ -6,6 +6,10 @@ const routes = [
   "/business",
   "/business/aerospace-systems-components",
   "/contact",
+  "/it-solutions",
+  "/it-solutions/enterprise-wireless",
+  "/industries/corporate-offices",
+  "/admin/login",
 ];
 
 for (const route of routes) {

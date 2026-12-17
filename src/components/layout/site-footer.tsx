@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { PRIMARY_NAV } from "@/lib/navigation";
 
-export function SiteFooter() {
+export function SiteFooter({
+  links,
+}: {
+  links: readonly { href: string; label: string }[];
+}) {
   return (
     <footer className="mt-auto border-t border-border bg-[#070b11]">
       <div
@@ -14,18 +17,18 @@ export function SiteFooter() {
               VSGH / India Pvt Ltd
             </p>
             <h2 className="font-display text-[clamp(2.5rem,6vw,5.5rem)] font-semibold leading-[.92] tracking-[-.055em]">
-              Material thinking for demanding flight.
+              Engineering, technology & infrastructure.
             </h2>
           </div>
           <p className="font-mono text-[length:var(--vsgh-text-meta)] leading-6 text-muted">
-            Engineered material capability from recovered resource to
-            application. Public overview only.
+            VSGH India Pvt Ltd brings together networking, aerospace, materials
+            research and international trade.
           </p>
         </div>
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <nav aria-label="Footer navigation" className="max-w-2xl">
             <ul className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-3">
-              {PRIMARY_NAV.map((item) => (
+              {links.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}

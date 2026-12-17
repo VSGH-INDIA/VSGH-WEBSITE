@@ -56,9 +56,12 @@ export function BusinessPageView({
           <div className="max-w-3xl space-y-4">
             <Badge>Business lines</Badge>
             <Heading as="h2" variant="h2">
-              Three ways we create industrial connection.
+              Explore our business divisions.
             </Heading>
           </div>
+          <ButtonLink href="/it-solutions" variant="secondary">
+            Enterprise networking &amp; IT infrastructure
+          </ButtonLink>
           <ol className="divide-y divide-border border-y border-border">
             {page.lines.map((line) => (
               <li

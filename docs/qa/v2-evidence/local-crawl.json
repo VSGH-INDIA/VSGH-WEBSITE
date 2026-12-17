@@ -1,0 +1,292 @@
+{
+  "routes": [
+    {
+      "path": "/about/company",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/company"
+    },
+    {
+      "path": "/about/vision",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/vision"
+    },
+    {
+      "path": "/about/mission",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/mission"
+    },
+    {
+      "path": "/about/leadership",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/leadership"
+    },
+    {
+      "path": "/about/scientific-integrity",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/scientific-integrity"
+    },
+    {
+      "path": "/about/quality",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/quality"
+    },
+    {
+      "path": "/about/facilities",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/facilities"
+    },
+    {
+      "path": "/materials/overview",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/overview"
+    },
+    {
+      "path": "/materials/material-development",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/material-development"
+    },
+    {
+      "path": "/materials/metallurgy",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/metallurgy"
+    },
+    {
+      "path": "/materials/processing",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/processing"
+    },
+    {
+      "path": "/materials/qualification",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/qualification"
+    },
+    {
+      "path": "/technology/resource-recovery",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/resource-recovery"
+    },
+    {
+      "path": "/technology/purification",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/purification"
+    },
+    {
+      "path": "/technology/alloy-development",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/alloy-development"
+    },
+    {
+      "path": "/technology/advanced-materials",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/advanced-materials"
+    },
+    {
+      "path": "/technology/manufacturing",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/manufacturing"
+    },
+    {
+      "path": "/applications/aerospace",
+      "status": 200,
+      "canonical": "https://vsghindia.com/applications/aerospace"
+    },
+    {
+      "path": "/applications/defense",
+      "status": 200,
+      "canonical": "https://vsghindia.com/applications/defense"
+    },
+    {
+      "path": "/applications/space",
+      "status": 200,
+      "canonical": "https://vsghindia.com/applications/space"
+    },
+    {
+      "path": "/applications/advanced-industrial",
+      "status": 200,
+      "canonical": "https://vsghindia.com/applications/advanced-industrial"
+    },
+    {
+      "path": "/research/overview",
+      "status": 200,
+      "canonical": "https://vsghindia.com/research/overview"
+    },
+    {
+      "path": "/research/research-areas",
+      "status": 200,
+      "canonical": "https://vsghindia.com/research/research-areas"
+    },
+    {
+      "path": "/research/publications",
+      "status": 200,
+      "canonical": "https://vsghindia.com/research/publications"
+    },
+    {
+      "path": "/business/aerospace-systems-components",
+      "status": 200,
+      "canonical": "https://vsghindia.com/business/aerospace-systems-components"
+    },
+    {
+      "path": "/business/imports-exports",
+      "status": 200,
+      "canonical": "https://vsghindia.com/business/imports-exports"
+    },
+    {
+      "path": "/business/global-programmes",
+      "status": 200,
+      "canonical": "https://vsghindia.com/business/global-programmes"
+    },
+    {
+      "path": "/business",
+      "status": 200,
+      "canonical": "https://vsghindia.com/business"
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "canonical": "https://vsghindia.com/contact"
+    },
+    {
+      "path": "/careers",
+      "status": 200,
+      "canonical": "https://vsghindia.com/careers"
+    },
+    {
+      "path": "/insights",
+      "status": 200,
+      "canonical": "https://vsghindia.com/insights"
+    },
+    {
+      "path": "/sustainability",
+      "status": 200,
+      "canonical": "https://vsghindia.com/sustainability"
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "canonical": "https://vsghindia.com"
+    },
+    {
+      "path": "/industries",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries"
+    },
+    {
+      "path": "/industries/corporate-offices",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/corporate-offices"
+    },
+    {
+      "path": "/industries/education",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/education"
+    },
+    {
+      "path": "/industries/engineering-research",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/engineering-research"
+    },
+    {
+      "path": "/industries/healthcare",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/healthcare"
+    },
+    {
+      "path": "/industries/logistics",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/logistics"
+    },
+    {
+      "path": "/industries/manufacturing",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/manufacturing"
+    },
+    {
+      "path": "/it-solutions",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions"
+    },
+    {
+      "path": "/it-solutions/data-centre-solutions",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/data-centre-solutions"
+    },
+    {
+      "path": "/it-solutions/enterprise-wireless",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/enterprise-wireless"
+    },
+    {
+      "path": "/it-solutions/fibre-optic-solutions",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/fibre-optic-solutions"
+    },
+    {
+      "path": "/it-solutions/it-infrastructure",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/it-infrastructure"
+    },
+    {
+      "path": "/it-solutions/lan-wan",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/lan-wan"
+    },
+    {
+      "path": "/it-solutions/maintenance-support",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/maintenance-support"
+    },
+    {
+      "path": "/it-solutions/managed-services",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/managed-services"
+    },
+    {
+      "path": "/it-solutions/network-security",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/network-security"
+    },
+    {
+      "path": "/it-solutions/network-services",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/network-services"
+    },
+    {
+      "path": "/it-solutions/structured-cabling",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/structured-cabling"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 360,
+      "height": 800,
+      "ctaBottom": 538
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "ctaBottom": 524
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "ctaBottom": 459
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "ctaBottom": 504
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "ctaBottom": 616
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "ctaBottom": 693
+    }
+  ],
+  "externalRequests": []
+}

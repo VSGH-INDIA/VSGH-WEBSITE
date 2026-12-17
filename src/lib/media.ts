@@ -1,4 +1,3 @@
-const SANITY_CDN = /^https:\/\/cdn\.sanity\.io\/images\//;
 const SLUG_LIKE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const MEDIA_USAGES = [
@@ -92,9 +91,7 @@ function asSrc(value: unknown): string {
   if (src.startsWith("/") && !src.startsWith("//")) {
     return src;
   }
-  if (SANITY_CDN.test(src)) {
-    return src;
-  }
+
   return "";
 }
 

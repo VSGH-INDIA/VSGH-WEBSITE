@@ -8,7 +8,7 @@ import { SITE_ORIGIN } from "@/lib/site";
 export { PREVIEW_ROBOTS_HEADER, PUBLIC_INDEXING_ENABLED };
 
 export function publicRobotsMetadata(): Metadata["robots"] {
-  if (!PUBLIC_INDEXING_ENABLED) {
+  if (!PUBLIC_INDEXING_ENABLED || process.env.VERCEL_ENV === "preview") {
     return {
       index: false,
       follow: false,
@@ -35,7 +35,7 @@ export function previewRobotsMetadata(): Metadata["robots"] {
 }
 
 export function robotsTxtConfig(): MetadataRoute.Robots {
-  if (!PUBLIC_INDEXING_ENABLED) {
+  if (!PUBLIC_INDEXING_ENABLED || process.env.VERCEL_ENV === "preview") {
     return {
       rules: {
         userAgent: "*",
@@ -47,7 +47,7 @@ export function robotsTxtConfig(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/studio"],
+      disallow: ["/api/", "/studio", "/admin", "/portal"],
     },
     sitemap: `${SITE_ORIGIN}/sitemap.xml`,
     host: SITE_ORIGIN,

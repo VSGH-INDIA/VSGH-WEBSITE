@@ -2,12 +2,11 @@ import { InsightArticleView } from "@/components/domain/insight-article-view";
 import { resolveInsightArticle } from "@/content/resolve";
 import { previewRobotsMetadata } from "@/lib/indexing";
 import { pageMetadata } from "@/lib/seo";
-import { fetchPublishedInsightArticles } from "@/sanity/fetch";
-import { isPreviewSession } from "@/sanity/preview-session";
+import { resolveInsightArticles } from "@/content/resolve";
 import { notFound } from "next/navigation";
 
 export async function generateStaticParams() {
-  const articles = await fetchPublishedInsightArticles();
+  const articles = await resolveInsightArticles();
   return articles.map((article) => ({ slug: article.slug }));
 }
 
@@ -26,7 +25,7 @@ export async function generateMetadata({
     description: article.description,
     path: `/insights/${article.slug}`,
   });
-  if (article.status !== "published" || (await isPreviewSession())) {
+  if (article.status !== "published") {
     return {
       ...metadata,
       robots: previewRobotsMetadata(),
@@ -45,6 +44,6 @@ export default async function InsightArticlePage({
   if (!article) {
     notFound();
   }
-  const preview = await isPreviewSession();
-  return <InsightArticleView article={article} preview={preview} />;
+
+  return <InsightArticleView article={article} preview={false} />;
 }

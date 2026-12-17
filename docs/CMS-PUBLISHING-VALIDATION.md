@@ -1,5 +1,7 @@
 # CMS publishing validation record
 
+> Website 1.x historical record. The networking-first V2 branch uses the [V2 implementation record](implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md) and [custom CMS architecture](cms-v2/ARCHITECTURE.md) for current development.
+
 Status on 2026-10-03: **code and dry-run validated; controlled production publish blocked by owner-held credentials and approval authority.** No test content has been created or left in the production dataset.
 
 ## Evidence completed in this repository

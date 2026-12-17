@@ -6,7 +6,8 @@ import {
   previewSecurityHeaders,
   securityHeaders,
 } from "@/lib/security-headers";
-import { parseRevalidatePayload } from "@/sanity/revalidate";
+import { validateEntry } from "@/cms/model";
+import { networkHome } from "@/content/network";
 
 describe("security headers", () => {
   it("sets nosniff, frame denial, CSP, and production HSTS", () => {
@@ -30,7 +31,9 @@ describe("security headers", () => {
     expect(local["Content-Security-Policy"]).toContain(
       "frame-ancestors 'none'",
     );
-    expect(local["Content-Security-Policy"]).toContain("https://cdn.sanity.io");
+    expect(local["Content-Security-Policy"]).not.toContain(
+      "https://cdn.sanity.io",
+    );
     expect(local["Content-Security-Policy"]).not.toContain("unsafe-eval");
     expect(development["Content-Security-Policy"]).toContain("unsafe-eval");
     expect(production["Content-Security-Policy"]).not.toContain("unsafe-eval");
@@ -61,29 +64,17 @@ describe("security headers", () => {
   });
 });
 
-describe("revalidation payload", () => {
-  it("allows tag-only bodies and allowlisted paths", () => {
-    expect(parseRevalidatePayload("")).toEqual({ ok: true });
-    expect(parseRevalidatePayload(JSON.stringify({ _id: "x" }))).toEqual({
-      ok: true,
-    });
-    expect(
-      parseRevalidatePayload(JSON.stringify({ path: "/contact" })),
-    ).toEqual({ ok: true, path: "/contact" });
-  });
-
-  it("rejects unallowlisted and unsafe paths", () => {
-    expect(parseRevalidatePayload("{")).toEqual({ ok: false, status: 400 });
-    expect(parseRevalidatePayload(JSON.stringify({ path: "/admin" }))).toEqual({
-      ok: false,
-      status: 400,
-    });
-    expect(
-      parseRevalidatePayload(JSON.stringify({ path: "//evil.example" })),
-    ).toEqual({ ok: false, status: 400 });
-    expect(
-      parseRevalidatePayload(JSON.stringify({ path: "/applications" })),
-    ).toEqual({ ok: false, status: 400 });
+describe("controlled V2 route registry", () => {
+  it("accepts the root singleton and rejects reserved or external content paths", () => {
+    expect(validateEntry(networkHome).path).toBe("/");
+    for (const path of [
+      "/admin",
+      "/api/contact",
+      "/portal",
+      "//outside.invalid",
+      "/it-solutions/..",
+    ])
+      expect(() => validateEntry({ ...networkHome, path })).toThrow();
   });
 });
 
@@ -117,36 +108,20 @@ describe("CMS overlay URL sanitization", () => {
   });
 });
 
-describe("secret surface", () => {
-  it("does not put CMS secrets on NEXT_PUBLIC_ names or the published client", () => {
-    const envExample = readFileSync(".env.example", "utf8");
-    expect(envExample).not.toMatch(/NEXT_PUBLIC_SANITY_API_READ_TOKEN/);
-    expect(envExample).not.toMatch(/NEXT_PUBLIC_SANITY_REVALIDATE/);
-    expect(envExample).not.toMatch(/NEXT_PUBLIC_SANITY_PREVIEW/);
-    const publishedClient = readFileSync("src/sanity/client.ts", "utf8");
-    const publishedFn = publishedClient.slice(
-      publishedClient.indexOf("getPublishedSanityClient"),
-      publishedClient.indexOf("getPreviewSanityClient"),
+describe("V2 secret and publication boundaries", () => {
+  it("keeps privileged variables server-only", () => {
+    const env = readFileSync(".env.example", "utf8");
+    expect(env).not.toMatch(
+      /NEXT_PUBLIC_(?:AUTH|DATABASE|OIDC|RESEND|SANITY|.*SECRET)/,
     );
-    expect(publishedFn).toContain('perspective: "published"');
-    expect(publishedFn).not.toContain("token:");
   });
-
-  it("does not cache preview GROQ and tags published GROQ for revalidateTag", () => {
-    const fetchSource = readFileSync("src/sanity/fetch.ts", "utf8");
-    const previewFn = fetchSource.slice(
-      fetchSource.indexOf("function previewQuery"),
-      fetchSource.indexOf("export function fetchPublishedCapabilityPage"),
-    );
-    const publishedFn = fetchSource.slice(
-      fetchSource.indexOf("async function cachedPublishedQuery"),
-      fetchSource.indexOf("function previewQuery"),
-    );
-    expect(previewFn).toContain("getPreviewSanityClient");
-    expect(previewFn).not.toContain("unstable_cache");
-    expect(previewFn).not.toContain('tags: ["sanity"]');
-    expect(publishedFn).toContain('tags: ["sanity"]');
-    expect(publishedFn).toContain("useCdn: false");
-    expect(publishedFn).not.toContain("unstable_cache");
+  it("has no legacy CMS package in the application dependency tree", () => {
+    const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+    expect(
+      Object.keys({
+        ...manifest.dependencies,
+        ...manifest.devDependencies,
+      }).filter((k) => k === "sanity" || k.startsWith("@sanity/")),
+    ).toEqual([]);
   });
 });

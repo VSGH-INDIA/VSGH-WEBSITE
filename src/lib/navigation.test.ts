@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CORPORATE_NAV,
   ABOUT_NAV,
   APPLICATIONS_NAV,
   isPrimaryNavCurrent,
@@ -13,6 +14,14 @@ import {
 describe("WEB-081 primary navigation", () => {
   it("uses the approved primary labels", () => {
     expect(PRIMARY_NAV.map((item) => item.label)).toEqual([
+      "IT Solutions",
+      "Aerospace & Defence",
+      "Advanced Materials",
+      "Industrial Trade",
+      "About",
+      "Insights",
+    ]);
+    expect(CORPORATE_NAV.map((item) => item.label)).toEqual([
       "About",
       "Business",
       "Materials",
@@ -27,12 +36,12 @@ describe("WEB-081 primary navigation", () => {
   });
 
   it("lands implemented domains on first published children", () => {
-    expect(PRIMARY_NAV[0]?.href).toBe("/about/company");
-    expect(PRIMARY_NAV[1]?.href).toBe("/business");
-    expect(PRIMARY_NAV[2]?.href).toBe("/materials/overview");
-    expect(PRIMARY_NAV[3]?.href).toBe("/technology/resource-recovery");
-    expect(PRIMARY_NAV[4]?.href).toBe("/applications/aerospace");
-    expect(PRIMARY_NAV[5]?.href).toBe("/research/overview");
+    expect(CORPORATE_NAV[0]?.href).toBe("/about/company");
+    expect(CORPORATE_NAV[1]?.href).toBe("/business");
+    expect(CORPORATE_NAV[2]?.href).toBe("/materials/overview");
+    expect(CORPORATE_NAV[3]?.href).toBe("/technology/resource-recovery");
+    expect(CORPORATE_NAV[4]?.href).toBe("/applications/aerospace");
+    expect(CORPORATE_NAV[5]?.href).toBe("/research/overview");
   });
 });
 

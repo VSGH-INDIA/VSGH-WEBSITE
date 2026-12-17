@@ -61,6 +61,17 @@ function serverPartner(): string {
 }
 
 export function ContactEnquiryForm() {
+  const requestKey = useRef<string | null>(null);
+  const [project, setProject] = useState({
+    city: "",
+    phone: "",
+    facility: "",
+    service: "",
+    scale: "",
+    sites: "",
+    installation: "",
+    timeline: "",
+  });
   const startedAt = useRef<number | null>(null);
   const turnstileContainer = useRef<HTMLDivElement | null>(null);
   const turnstileWidget = useRef<string | null>(null);
@@ -116,7 +127,19 @@ export function ContactEnquiryForm() {
     setStatus("submitting");
     setMessage("");
     const values = new FormData(form);
+    requestKey.current ??= crypto.randomUUID();
     const payload = {
+      requestKey: requestKey.current,
+      ...(enquiryType.startsWith("network-") ||
+      [
+        "enterprise-wireless",
+        "fibre-optic-solutions",
+        "structured-cabling",
+        "technical-support",
+        "managed-it-maintenance",
+      ].includes(enquiryType)
+        ? { project }
+        : {}),
       name: values.get("name"),
       organization: values.get("organization"),
       email: values.get("email"),
@@ -137,6 +160,7 @@ export function ContactEnquiryForm() {
       });
       const result = (await response.json().catch(() => null)) as {
         ok?: boolean;
+        reference?: string;
         error?: string;
       } | null;
       if (!response.ok || !result?.ok) {
@@ -153,7 +177,9 @@ export function ContactEnquiryForm() {
       if (turnstileWidget.current)
         window.turnstile?.reset(turnstileWidget.current);
       setStatus("success");
-      setMessage("Your enquiry has been submitted to VSGH.");
+      setMessage(
+        "Received. Your enquiry reference is " + result.reference + ".",
+      );
       track("contact_enquiry_submitted", { enquiryType });
     } catch {
       setStatus("error");
@@ -258,6 +284,77 @@ export function ContactEnquiryForm() {
             ))}
           </select>
         </label>
+        {(enquiryType.startsWith("network-") ||
+          [
+            "enterprise-wireless",
+            "fibre-optic-solutions",
+            "structured-cabling",
+            "technical-support",
+            "managed-it-maintenance",
+          ].includes(enquiryType)) && (
+          <fieldset className="grid gap-3">
+            <legend>Project requirements</legend>
+            {Object.entries(project).map(([k, v]) => {
+              const options: Record<string, string[]> = {
+                facility: [
+                  "Office",
+                  "Manufacturing",
+                  "Healthcare",
+                  "Education",
+                  "Logistics",
+                  "Engineering",
+                  "Other",
+                ],
+                scale: ["1–25", "26–100", "101–500", "501+"],
+                sites: ["Single site", "Multiple sites"],
+                installation: ["New installation", "Existing installation"],
+              };
+              const names: Record<string, string> = {
+                city: "City or district",
+                phone: "Contact phone",
+                facility: "Facility type",
+                service: "Service of interest",
+                scale: "Approximate devices",
+                sites: "Site count",
+                installation: "Installation type",
+                timeline: "Project timeline",
+              };
+              return (
+                <label key={k} className="grid gap-1">
+                  {names[k]} (optional)
+                  {options[k] ? (
+                    <select
+                      className={fieldClass}
+                      value={v}
+                      onChange={(e) =>
+                        setProject({ ...project, [k]: e.target.value })
+                      }
+                    >
+                      <option value="">Select</option>
+                      {options[k].map((o) => (
+                        <option key={o}>{o}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      className={fieldClass}
+                      maxLength={k === "phone" ? 40 : 100}
+                      value={v}
+                      onChange={(e) =>
+                        setProject({ ...project, [k]: e.target.value })
+                      }
+                    />
+                  )}
+                </label>
+              );
+            })}
+            <p aria-live="polite">
+              Requirement summary ·{" "}
+              {Object.values(project).filter(Boolean).join(" · ") ||
+                "No additional requirements selected."}
+            </p>
+          </fieldset>
+        )}
         <label className="grid gap-2 text-sm font-medium">
           Message
           <textarea

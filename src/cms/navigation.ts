@@ -1,0 +1,75 @@
+import { cache } from "react";
+import { database } from "@/db/connect";
+import {
+  PRIMARY_NAV,
+  CORPORATE_NAV,
+  IMPLEMENTED_ROUTES,
+} from "@/lib/navigation";
+import { z } from "zod";
+export const menuSchema = z.strictObject({
+  primary: z
+    .array(
+      z.strictObject({
+        label: z.string().min(1).max(70),
+        href: z.string().regex(/^\/[a-z0-9/-]*$/),
+      }),
+    )
+    .min(1)
+    .max(10),
+  footer: z
+    .array(
+      z.strictObject({
+        label: z.string().min(1).max(70),
+        href: z.string().regex(/^\/[a-z0-9/-]*$/),
+      }),
+    )
+    .max(25),
+});
+export const menuDefaults = {
+  primary: [...PRIMARY_NAV],
+  footer: [
+    ...PRIMARY_NAV,
+    ...CORPORATE_NAV.filter((a) => !PRIMARY_NAV.some((b) => b.href === a.href)),
+  ],
+};
+export const publicMenu = cache(async () => {
+  if (!process.env.DATABASE_URL)
+    return {
+      primary: PRIMARY_NAV.filter((n) => n.href !== "/it-solutions"),
+      footer: menuDefaults.footer.filter((n) => n.href !== "/it-solutions"),
+      paths: Array.from<string>(IMPLEMENTED_ROUTES),
+    };
+  const db = database(),
+    routes = await db.query("SELECT path,canonical FROM published_paths"),
+    paths: string[] = routes.rows.map((r) => r.path);
+  const canonical = new Map<string, string>(
+    routes.rows.map((r) => [r.path, r.canonical]),
+  );
+  const current = (n: { href: string; label: string }) => ({
+    ...n,
+    href: canonical.get(n.href) ?? n.href,
+  });
+  const doc = await db.query(
+    "SELECT r.payload FROM documents d LEFT JOIN revisions r ON r.document_id=d.id AND r.version=d.published WHERE d.path='settings/navigation'",
+  );
+  const menu = doc.rowCount
+    ? doc.rows[0].payload
+      ? menuSchema.parse(doc.rows[0].payload)
+      : { primary: [], footer: [] }
+    : menuDefaults;
+  return {
+    primary: menu.primary.map(current).filter((n) => paths.includes(n.href)),
+    footer: [
+      ...menu.footer,
+      ...["/privacy", "/terms"]
+        .filter((p) => !menu.footer.some((n) => n.href === p))
+        .map((href) => ({
+          href,
+          label: href === "/privacy" ? "Privacy notice" : "Terms",
+        })),
+    ]
+      .map(current)
+      .filter((n) => paths.includes(n.href)),
+    paths,
+  };
+});

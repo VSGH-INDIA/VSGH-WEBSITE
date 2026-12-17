@@ -26,7 +26,7 @@ export function securityHeaders(
     "object-src 'none'",
     `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}${turnstileEnabled ? " https://challenges.cloudflare.com" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://cdn.sanity.io",
+    "img-src 'self' data: blob:",
     "font-src 'self'",
     `connect-src 'self'${turnstileEnabled ? " https://challenges.cloudflare.com" : ""}`,
     ...(turnstileEnabled

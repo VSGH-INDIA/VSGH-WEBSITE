@@ -1,0 +1,19 @@
+# Release readiness
+
+**Decision: HOLD production promotion.** The local candidate is suitable for owner and editorial review. The hosted preview credential was expired. No preview URL, GitHub Actions result or production release was verified for this branch.
+
+| Gate                | Evidence or outstanding decision                                                                                                                                                                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Local engineering   | Clean dependency installation, production build, local PostgreSQL integration, public browser and CMS workflow checks. See the acceptance matrix.                                                                                                                  |
+| Data                | Source snapshot matched 1 published partner, 1 original asset and 0 draft documents. Counted 35 code-backed baseline revisions. Obtain final freeze/delta and owner comparison before cutover.                                                                     |
+| Recovery            | A fresh five-migration database restored all 25 tables with matching digest. Read, editorial, intake and tenant tests ran after verification. Approve offsite backup ownership, encryption, rotation and recovery targets.                                         |
+| Corporate readiness | Confirm actual delivery capability, service owners, coverage, approvals, media rights and privacy/terms/retention language. New service proposals are drafts outside the explicit local fixture.                                                                   |
+| Hosted preview      | Restore authorized Vercel project access. Provision isolated PostgreSQL and staff OIDC/MFA, configure mail to a verified sandbox recipient, control preview access and exercise the same test suite. Check hosted cookies, cache/CDN, redirects and asset headers. |
+| Live operations     | Agree staffing and escalation. Provision actual mail scheduling, notification retry alerts and expired-queue reconciliation. Establish DB, authentication, asset and backup monitoring. Obtain owner approval for costs.                                           |
+| Portal              | Keep PORTAL_ENABLED false until customer agreements, accounts, private-data policy, support coverage and operating team are approved.                                                                                                                              |
+| Production          | Obtain explicit written release approval for the tested commit, migration scope, environment, rollback owner and window. Preserve previous deployment for rollback.                                                                                                |
+| After release       | Record deployment ID, time and approver. Verify homepage, all old URLs, one controlled publish/rollback and an approved live enquiry. Confirm receipt and delivery, queue health, indexing and monitoring.                                                         |
+
+Development fixtures use illustrative content and a local signed-token issuer. The organization must demonstrate real MFA with its production provider. Existing source credentials and archive have stayed outside version control. No production branch, domain, live dataset or deployment was changed.
+
+[Acceptance matrix](VSGH-WEB-V2-ACCEPTANCE-MATRIX.md) · [Migration and rollback](../cms-v2/MIGRATION-RUNBOOK.md) · [Security operations](../cms-v2/SECURITY-AND-OPERATIONS.md)

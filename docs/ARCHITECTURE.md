@@ -1,5 +1,7 @@
 # Architecture
 
+> Website 1.x historical record. The networking-first V2 branch uses the [V2 implementation record](implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md) and [custom CMS architecture](cms-v2/ARCHITECTURE.md) for current development.
+
 Approved V1 path (WEB-047 / WEB-048 / WEB-060):
 
 ```text

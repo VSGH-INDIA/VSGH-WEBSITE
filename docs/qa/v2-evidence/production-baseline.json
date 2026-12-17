@@ -1,0 +1,134 @@
+[
+  {
+    "path": "/",
+    "status": 200
+  },
+  {
+    "path": "/about/company",
+    "status": 200
+  },
+  {
+    "path": "/about/vision",
+    "status": 200
+  },
+  {
+    "path": "/about/mission",
+    "status": 200
+  },
+  {
+    "path": "/about/leadership",
+    "status": 200
+  },
+  {
+    "path": "/about/scientific-integrity",
+    "status": 200
+  },
+  {
+    "path": "/about/quality",
+    "status": 200
+  },
+  {
+    "path": "/about/facilities",
+    "status": 200
+  },
+  {
+    "path": "/materials/overview",
+    "status": 200
+  },
+  {
+    "path": "/materials/material-development",
+    "status": 200
+  },
+  {
+    "path": "/materials/metallurgy",
+    "status": 200
+  },
+  {
+    "path": "/materials/processing",
+    "status": 200
+  },
+  {
+    "path": "/materials/qualification",
+    "status": 200
+  },
+  {
+    "path": "/technology/resource-recovery",
+    "status": 200
+  },
+  {
+    "path": "/technology/purification",
+    "status": 200
+  },
+  {
+    "path": "/technology/alloy-development",
+    "status": 200
+  },
+  {
+    "path": "/technology/advanced-materials",
+    "status": 200
+  },
+  {
+    "path": "/technology/manufacturing",
+    "status": 200
+  },
+  {
+    "path": "/applications/aerospace",
+    "status": 200
+  },
+  {
+    "path": "/applications/defense",
+    "status": 200
+  },
+  {
+    "path": "/applications/space",
+    "status": 200
+  },
+  {
+    "path": "/applications/advanced-industrial",
+    "status": 200
+  },
+  {
+    "path": "/research/overview",
+    "status": 200
+  },
+  {
+    "path": "/research/research-areas",
+    "status": 200
+  },
+  {
+    "path": "/research/publications",
+    "status": 200
+  },
+  {
+    "path": "/business",
+    "status": 200
+  },
+  {
+    "path": "/business/aerospace-systems-components",
+    "status": 200
+  },
+  {
+    "path": "/business/imports-exports",
+    "status": 200
+  },
+  {
+    "path": "/business/global-programmes",
+    "status": 200
+  },
+  {
+    "path": "/sustainability",
+    "status": 200
+  },
+  {
+    "path": "/insights",
+    "status": 200
+  },
+  {
+    "path": "/careers",
+    "status": 200
+  },
+  {
+    "path": "/contact",
+    "status": 200
+  }
+]

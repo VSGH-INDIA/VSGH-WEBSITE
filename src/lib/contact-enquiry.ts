@@ -1,4 +1,4 @@
-import "server-only";
+import { databaseLimit } from "@/cms/enquiries";
 
 import { createHash, randomUUID } from "node:crypto";
 import { Ratelimit } from "@upstash/ratelimit";
@@ -40,10 +40,13 @@ function getRateLimiter(): Ratelimit | null {
 }
 
 function requestIp(request: Request): string {
+  // Only trust a client address inserted by the configured ingress.
+  const header =
+    process.env.VERCEL === "1"
+      ? "x-vercel-forwarded-for"
+      : process.env.TRUSTED_CLIENT_IP_HEADER;
   return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
+    (header && request.headers.get(header)?.split(",")[0]?.trim()) || "unknown"
   );
 }
 
@@ -51,8 +54,19 @@ export async function rateLimitContact(
   request: Request,
 ): Promise<RateLimitResult> {
   const limiter = getRateLimiter();
-  if (!limiter) return { ok: false, reason: "unconfigured" };
+
   const key = createHash("sha256").update(requestIp(request)).digest("hex");
+  if (!limiter) {
+    if (
+      !process.env.DATABASE_URL ||
+      process.env.UPSTASH_REDIS_REST_URL ||
+      process.env.UPSTASH_REDIS_REST_TOKEN
+    )
+      return { ok: false, reason: "unconfigured" };
+    return (await databaseLimit(key))
+      ? { ok: true }
+      : { ok: false, reason: "limited" };
+  }
   const result = await limiter.limit(key);
   return result.success ? { ok: true } : { ok: false, reason: "limited" };
 }
@@ -62,6 +76,8 @@ export async function verifyTurnstile(
   request: Request,
 ): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (Boolean(secret) !== Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY))
+    return false;
   if (!secret) return true;
   if (!token) return false;
   const body = new URLSearchParams({
@@ -110,28 +126,37 @@ function contactConfiguration():
 
 export async function deliverContactEnquiry(
   enquiry: ContactEnquiry,
+  idempotencyKey: string,
 ): Promise<{ ok: true } | { ok: false; reason: "unconfigured" | "failed" }> {
   const configuration = contactConfiguration();
   if (!configuration) return { ok: false, reason: "unconfigured" };
   const resend = new Resend(configuration.apiKey);
   const category = ENQUIRY_TYPE_LABELS[enquiry.enquiryType as EnquiryType];
-  const { error } = await resend.emails.send({
-    from: configuration.from,
-    to: [configuration.to],
-    replyTo: enquiry.email,
-    subject: `[VSGH enquiry] ${cleanHeader(category)}`,
-    text: [
-      `Name: ${cleanHeader(enquiry.name)}`,
-      `Organisation: ${cleanHeader(enquiry.organization)}`,
-      `Work email: ${cleanHeader(enquiry.email)}`,
-      `Country / region: ${cleanHeader(enquiry.country || "Not supplied")}`,
-      `Enquiry type: ${cleanHeader(category)}`,
-      `Partner profile: ${cleanHeader(enquiry.partner || "Not supplied")}`,
-      "",
-      "Message:",
-      cleanMessage(enquiry.message),
-    ].join("\n"),
-  });
+  const { error } = await resend.emails.send(
+    {
+      from: configuration.from,
+      to: [configuration.to],
+      replyTo: enquiry.email,
+      subject: `[VSGH enquiry] ${cleanHeader(category)}`,
+      text: [
+        `Name: ${cleanHeader(enquiry.name)}`,
+        `Organisation: ${cleanHeader(enquiry.organization)}`,
+        `Work email: ${cleanHeader(enquiry.email)}`,
+        `Country / region: ${cleanHeader(enquiry.country || "Not supplied")}`,
+        `Enquiry type: ${cleanHeader(category)}`,
+        `Partner profile: ${cleanHeader(enquiry.partner || "Not supplied")}`,
+        "",
+        ...(enquiry.project
+          ? Object.entries(enquiry.project)
+              .filter(([, v]) => v)
+              .map(([k, v]) => k + ": " + cleanHeader(v))
+          : []),
+        "Message:",
+        cleanMessage(enquiry.message),
+      ].join("\n"),
+    },
+    { idempotencyKey },
+  );
   return error ? { ok: false, reason: "failed" } : { ok: true };
 }
 

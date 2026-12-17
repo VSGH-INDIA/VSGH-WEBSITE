@@ -3,7 +3,6 @@ import { businessLines } from "@/content/business-lines";
 import { resolveBusinessLine } from "@/content/resolve";
 import { previewRobotsMetadata } from "@/lib/indexing";
 import { pageMetadata } from "@/lib/seo";
-import { isPreviewSession } from "@/sanity/preview-session";
 import { notFound } from "next/navigation";
 
 export async function generateStaticParams() {
@@ -26,10 +25,6 @@ export async function generateMetadata({
     description: line.description,
     path: line.path,
   });
-
-  if (await isPreviewSession()) {
-    return { ...metadata, robots: previewRobotsMetadata() };
-  }
 
   return metadata;
 }

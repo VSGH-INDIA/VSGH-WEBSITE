@@ -8,6 +8,28 @@ const PARTNER_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const contactEnquirySchema = z
   .object({
+    requestKey: z.string().uuid().optional(),
+    project: z
+      .strictObject({
+        city: z.string().max(100),
+        phone: z.string().max(40),
+        facility: z.enum([
+          "",
+          "Office",
+          "Manufacturing",
+          "Healthcare",
+          "Education",
+          "Logistics",
+          "Engineering",
+          "Other",
+        ]),
+        service: z.string().max(100),
+        scale: z.enum(["", "1–25", "26–100", "101–500", "501+"]),
+        sites: z.enum(["", "Single site", "Multiple sites"]),
+        installation: z.enum(["", "New installation", "Existing installation"]),
+        timeline: z.string().max(100),
+      })
+      .optional(),
     name: z.string().trim().min(2).max(100),
     organization: z.string().trim().min(2).max(120),
     email: z.string().trim().email().max(254),
@@ -37,14 +59,14 @@ export function isSameSiteContactRequest(request: Request): boolean {
   if (!origin) return false;
   try {
     const requestUrl = new URL(request.url);
-    const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
-    const protocol = request.headers
-      .get("x-forwarded-proto")
-      ?.split(",")[0]
-      ?.trim();
-    const forwardedOrigin =
-      host && protocol ? `${protocol}://${host}` : undefined;
-    return origin === requestUrl.origin || origin === forwardedOrigin;
+    const trusted = process.env.AUTH_URL
+      ? new URL(process.env.AUTH_URL)
+      : requestUrl;
+    return (
+      origin === trusted.origin &&
+      (!request.headers.has("host") ||
+        request.headers.get("host") === trusted.host)
+    );
   } catch {
     return false;
   }

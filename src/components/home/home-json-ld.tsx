@@ -3,9 +3,11 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 export function HomeJsonLd({
   description = SITE_DESCRIPTION,
   title = SITE_NAME,
+  path = "/",
 }: {
   description?: string;
   title?: string;
+  path?: string;
 }) {
   const data = {
     "@context": "https://schema.org",
@@ -20,7 +22,7 @@ export function HomeJsonLd({
         "@type": "WebPage",
         name: title,
         description,
-        url: SITE_ORIGIN,
+        url: new URL(path, SITE_ORIGIN).href,
         isPartOf: {
           "@type": "WebSite",
           name: SITE_NAME,
@@ -36,6 +38,16 @@ export function HomeJsonLd({
             name: "Home",
             item: SITE_ORIGIN,
           },
+          ...(path !== "/"
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: title,
+                  item: new URL(path, SITE_ORIGIN).href,
+                },
+              ]
+            : []),
         ],
       },
     ],

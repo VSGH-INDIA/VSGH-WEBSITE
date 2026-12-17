@@ -1,5 +1,7 @@
 # CMS operations
 
+> Website 1.x historical record. The networking-first V2 branch uses the [V2 implementation record](implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md) and [custom CMS architecture](cms-v2/ARCHITECTURE.md) for current development.
+
 The VSGH CMS is a separate Sanity Studio at `https://vsgh-india-cms.sanity.studio/`; it is not exposed under the public website route tree. It publishes only approved public website content.
 
 ## Access and roles
