@@ -57,11 +57,8 @@ html {
 .vsgh-motion-ready .vsgh-reveal,
 .vsgh-motion-ready .vsgh-image-reveal,
 .vsgh-motion-ready .vsgh-process-step {
-  opacity: 0;
-  transform: translate3d(0, 1.5rem, 0);
-  transition:
-    opacity 700ms var(--vsgh-ease-out),
-    transform 700ms var(--vsgh-ease-out);
+  transform: translate3d(0, 0.5rem, 0);
+  transition: transform 350ms var(--vsgh-ease-out);
 }
 
 .vsgh-motion-ready .vsgh-reveal[data-revealed="true"],
@@ -468,4 +465,25 @@ html {
   padding: 0.65rem 0.85rem;
   border: 1px solid #496078;
   text-align: left;
+}
+
+.cms-preview-bar nav {
+  display: flex;
+  gap: 1rem;
+}
+.cms-preview-bar {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.cms-preview-bar [aria-current="page"] {
+  text-decoration: underline;
+}
+.cms-device-preview {
+  display: block;
+  margin: 1rem auto;
+  max-width: 100%;
+  height: 80vh;
+  border: 1px solid currentColor;
 }

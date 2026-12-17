@@ -19,9 +19,9 @@ export default async function Portal({
     return (
       <main id="main" className="cms-login">
         <h1>Customer portal</h1>
-        <Link href="/api/auth/signin?callbackUrl=%2Fportal">
+        <a href="/api/auth/signin?callbackUrl=%2Fportal">
           Sign in to your account
-        </Link>
+        </a>
       </main>
     );
   const principal = { ...user, issuer: authSettings()!.issuer },
@@ -37,7 +37,7 @@ export default async function Portal({
             {a.name}
           </Link>
         ))}
-        <Link href="/api/auth/signout">Sign out</Link>
+        <a href="/api/auth/signout">Sign out</a>
       </nav>
       <div>
         <h1>{accounts.find((a) => a.id === tenant)?.name}</h1>

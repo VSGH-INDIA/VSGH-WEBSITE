@@ -84,6 +84,15 @@ import assert from "node:assert/strict";
       })
       .waitFor();
     const previewUrl = editor.url();
+    await editor.getByRole("link", { name: "Mobile", exact: true }).click();
+    await editor
+      .frameLocator("iframe")
+      .getByRole("heading", {
+        name: original + " · editorial check",
+        exact: true,
+      })
+      .waitFor();
+    await editor.getByRole("link", { name: "Full width", exact: true }).click();
     await h.goto(previewUrl);
     assert(
       !(await h

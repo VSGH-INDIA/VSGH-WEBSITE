@@ -20,6 +20,13 @@ export function proxy(request: NextRequest) {
       "form-action 'self' " + new URL(process.env.OIDC_ISSUER).origin,
     );
   }
+  const previewFrame =
+    request.nextUrl.pathname === "/admin/preview" &&
+    request.nextUrl.searchParams.get("frame") === "1";
+  if (previewFrame)
+    csp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'");
+  if (request.nextUrl.pathname === "/admin/preview")
+    csp = csp.replace("frame-src https:", "frame-src 'self' https:");
   const headers = new Headers(request.headers);
   headers.set("Content-Security-Policy", csp);
   headers.set("x-nonce", nonce);
@@ -29,6 +36,7 @@ export function proxy(request: NextRequest) {
   );
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", csp);
+  if (previewFrame) res.headers.set("X-Frame-Options", "SAMEORIGIN");
   if (process.env.VERCEL_ENV === "preview")
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   if (/^\/(admin|portal|api)(?:\/|$)/.test(request.nextUrl.pathname)) {

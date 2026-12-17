@@ -79,9 +79,9 @@ export default async function Admin({
         <p>VSGH India Pvt Ltd</p>
         <h1>Staff sign-in</h1>
         {authSettings() ? (
-          <Link href="/api/auth/signin?callbackUrl=%2Fadmin">
+          <a href="/api/auth/signin?callbackUrl=%2Fadmin">
             Continue with company sign-in
-          </Link>
+          </a>
         ) : (
           <p>Company sign-in is unavailable. Contact the site administrator.</p>
         )}
@@ -113,12 +113,44 @@ export default async function Admin({
       [q.id, user.session],
     );
     if (!r) notFound();
-    const panel = (
-      <form action={exitPreview} className="cms-preview-bar">
-        Private revision preview <input type="hidden" name="id" value={q.id} />
-        <button>Exit preview</button>
-      </form>
-    );
+    const previewUrl = "/admin/preview?id=" + encodeURIComponent(q.id);
+    const panel =
+      q.frame === "1" ? null : (
+        <div className="cms-preview-bar">
+          <span>Private revision preview</span>
+          <nav aria-label="Preview width">
+            {["full", "tablet", "mobile"].map((size) => (
+              <Link
+                key={size}
+                href={previewUrl + "&size=" + size}
+                aria-current={(q.size ?? "full") === size ? "page" : undefined}
+              >
+                {size === "full"
+                  ? "Full width"
+                  : size === "tablet"
+                    ? "Tablet"
+                    : "Mobile"}
+              </Link>
+            ))}
+          </nav>
+          <form action={exitPreview}>
+            <input type="hidden" name="id" value={q.id} />
+            <button>Exit preview</button>
+          </form>
+        </div>
+      );
+    if (q.frame !== "1" && (q.size === "tablet" || q.size === "mobile"))
+      return (
+        <main id="main">
+          {panel}
+          <iframe
+            className="cms-device-preview"
+            title={q.size + " private page preview"}
+            width={q.size === "tablet" ? 768 : 390}
+            src={previewUrl + "&frame=1"}
+          />
+        </main>
+      );
     const article =
       r.kind === "article"
         ? normalizeInsightArticle(r.payload, "preview")
@@ -761,7 +793,7 @@ export default async function Admin({
               {label}
             </Link>
           ))}
-        <Link href="/api/auth/signout">Sign out</Link>
+        <a href="/api/auth/signout">Sign out</a>
       </nav>
       <div>{body}</div>
     </main>

@@ -87,6 +87,11 @@ export async function ContactPageView({
           {paths.includes("/privacy") && (
             <Link href="/privacy">How we handle your enquiry</Link>
           )}
+          {process.env.VERCEL_ENV === "preview" && (
+            <p role="note">
+              Preview enquiry form. Use fictitious details for testing.
+            </p>
+          )}
           <ContactEnquiryForm />
         </Container>
       </Section>
