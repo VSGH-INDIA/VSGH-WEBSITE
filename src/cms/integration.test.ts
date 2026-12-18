@@ -43,6 +43,20 @@ describe.skipIf(!url)("isolated PostgreSQL acceptance", () => {
     await expect(edit(actor, testPath, 1, "publish")).rejects.toThrow(
       "Access denied",
     );
+    for (const role of [
+      "operator",
+      "auditor",
+      "editor",
+      "business",
+      "technical",
+    ] as const) {
+      await expect(
+        edit({ id: randomUUID(), role }, testPath, 1, "publish"),
+      ).rejects.toThrow("Access denied");
+    }
+    await expect(
+      edit(actor, testPath + "' OR 'fixture'='fixture", 1, "save", content),
+    ).rejects.toThrow("Revision changed");
     const competing = await Promise.allSettled([
       edit(actor, testPath, 1, "save", content),
       edit(actor, testPath, 1, "save", content),

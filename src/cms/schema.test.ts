@@ -71,3 +71,36 @@ describe("V2 publication validation", () => {
     ).toThrow();
   });
 });
+
+describe("SEC-01 content and role boundaries", () => {
+  it("disallows external origins, protocol-relative links and traversal in menus and page blocks", () => {
+    for (const href of [
+      "//example.invalid",
+      "/../outside",
+      "/%2e%2e/other",
+      "https://example.invalid",
+      "javascript:void(0)",
+    ]) {
+      const links = [{ label: "Link", href }];
+      expect(menuSchema.safeParse({ primary: links, footer: [] }).success).toBe(
+        false,
+      );
+      expect(
+        blocks.safeParse([{ type: "links", title: "Links", links }]).success,
+      ).toBe(false);
+    }
+  });
+  it("rejects privilege fields, arbitrary markup block types and remotely fetched images", () => {
+    const content = networkHome.content;
+    for (const change of [
+      { role: "administrator" },
+      { published: 1 },
+      { image: "https://example.invalid/image.webp" },
+      { blocks: [{ type: "html", body: "Unreviewed markup" }] },
+    ]) {
+      expect(contentSchema.safeParse({ ...content, ...change }).success).toBe(
+        false,
+      );
+    }
+  });
+});

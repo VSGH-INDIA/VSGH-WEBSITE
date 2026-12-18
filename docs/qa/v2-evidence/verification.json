@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-18",
+  "branch": "codex/vsgh-website-2-0",
+  "baseline": "7097aad1852e788b0942d37745c8d63eeb5d3f34",
+  "testedApplicationCommit": "e97235a7857456badbcea161275ed4ccf980977c",
+  "localNextBuildId": "YZG1CMqct_AJFUJsUpRE8",
+  "localCompiler": "Next.js 16.5.2 webpack",
+  "hostedWorkflow": "https://github.com/VSGH-INDIA/VSGH-WEBSITE/actions/runs/50211980389",
+  "ciQuality": "PASS",
+  "manualLighthouseJob": "SKIPPED",
+  "unitAndDatabase": 78,
+  "playwright": {
+    "passed": 28,
+    "desktop": 10,
+    "mobile": 10,
+    "axe": 8
+  },
+  "publicCrawl": {
+    "canonical": 51,
+    "legacy": 33,
+    "internalDestinations": 51,
+    "widthChecks": 102,
+    "homeViewports": 6
+  },
+  "applicationAuditAdvisories": 0,
+  "localOidcFixture": [
+    "MFA claim denied when missing",
+    "five mapped roles",
+    "session private mobile preview",
+    "independent reviews",
+    "publish, anonymous read and rollback",
+    "media quarantine, approval and archive",
+    "lead export access",
+    "logout"
+  ],
+  "localPortal": [
+    "ticket and reply",
+    "closure",
+    "manager upload",
+    "other tenant denied download",
+    "renewal reminder",
+    "maintenance history",
+    "desktop and mobile axe"
+  ],
+  "unavailableDatabase": {
+    "homepage": 500,
+    "contact": 503
+  },
+  "localRestore": {
+    "migrations": 6,
+    "tables": 25,
+    "sha256": "8471dfd127a32d556f7fd92f2c208b620491be124232848c81e9f89a435beacb",
+    "functionalTestsPassed": 3
+  },
+  "preview": {
+    "type": "protected temporary review fixture",
+    "expiresAt": "2026-12-20T15:19:33Z",
+    "fixtureCounts": {
+      "documents": 60,
+      "revisions": 60,
+      "releases": 19
+    },
+    "fixtureSha256BothHosts": "9527c4d45b16ac9f92235daf819dc4ce78e8df931a210c509d94eff4d3391969",
+    "httpStatus": {
+      "/": 200,
+      "/admin/login": 200,
+      "/it-solutions/structured-cabling": 200,
+      "/sitemap.xml": 200,
+      "/api/contact": 201
+    },
+    "duplicateReferenceMatched": true,
+    "staffLoginConfigured": false,
+    "mailConfigured": false
+  },
+  "productionApproval": false,
+  "productionDeployment": false,
+  "unitAndDatabaseAfterNavigationGuard": 80,
+  "localSecurityChecks": [
+    "CMS menu and block path restrictions",
+    "strict payload and remote media policy",
+    "SQL parameter handling",
+    "denied publication across five unprivileged roles",
+    "cross-origin rejection",
+    "private media and tenant access",
+    "private resource cache policy"
+  ]
+}

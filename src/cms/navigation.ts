@@ -6,12 +6,16 @@ import {
   IMPLEMENTED_ROUTES,
 } from "@/lib/navigation";
 import { z } from "zod";
+import { isSafeInternalPath } from "@/lib/safe-url";
 export const menuSchema = z.strictObject({
   primary: z
     .array(
       z.strictObject({
         label: z.string().min(1).max(70),
-        href: z.string().regex(/^\/[a-z0-9/-]*$/),
+        href: z
+          .string()
+          .regex(/^\/[a-z0-9/-]*$/)
+          .refine(isSafeInternalPath),
       }),
     )
     .min(1)
@@ -20,7 +24,10 @@ export const menuSchema = z.strictObject({
     .array(
       z.strictObject({
         label: z.string().min(1).max(70),
-        href: z.string().regex(/^\/[a-z0-9/-]*$/),
+        href: z
+          .string()
+          .regex(/^\/[a-z0-9/-]*$/)
+          .refine(isSafeInternalPath),
       }),
     )
     .max(25),
