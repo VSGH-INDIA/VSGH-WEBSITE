@@ -24,13 +24,18 @@ export const portalInput = z.discriminatedUnion("action", [
     title: z.string().trim().min(2).max(160),
     summary: z.string().trim().min(3).max(3000),
   }),
-  z.strictObject({
-    action: z.literal("agreement"),
-    tier: z.string().trim().min(2).max(150),
-    starts: z.iso.date(),
-    ends: z.iso.date(),
-    renewal: z.iso.date(),
-  }),
+  z
+    .strictObject({
+      action: z.literal("agreement"),
+      tier: z.string().trim().min(2).max(150),
+      starts: z.iso.date(),
+      ends: z.iso.date(),
+      renewal: z.iso.date(),
+    })
+    .refine(
+      (v) => v.starts <= v.renewal && v.renewal <= v.ends,
+      "Renewal must fall during the agreement.",
+    ),
   z.strictObject({
     action: z.literal("visit"),
     agreement: z.uuid(),
@@ -71,7 +76,7 @@ export async function portfolio(person: Principal, tenant: string) {
       ).rows,
       agreements: (
         await c.query(
-          "SELECT id,tier,starts,ends,renewal,visits,renewal BETWEEN current_date AND current_date+30 AS due FROM agreements WHERE tenant_id=$1",
+          "SELECT id,tier,starts::text,ends::text,renewal::text,visits,renewal BETWEEN current_date AND current_date+30 AS due FROM agreements WHERE tenant_id=$1",
           args,
         )
       ).rows,

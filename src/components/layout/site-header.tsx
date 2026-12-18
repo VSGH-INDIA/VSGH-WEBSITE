@@ -51,9 +51,14 @@ export function SiteHeader({
           </Link>
         ))}
       </nav>
-      <Link className="survey-link" href="/contact?enquiry=network-site-survey">
-        Request a Site Survey
-      </Link>
+      {paths.includes("/contact") && (
+        <Link
+          className="survey-link"
+          href="/contact?enquiry=network-site-survey"
+        >
+          Request a Site Survey
+        </Link>
+      )}
       <details
         ref={menu}
         onBlur={(e) => {
@@ -88,7 +93,9 @@ export function SiteHeader({
                 {n.label}
               </Link>
             ))}
-            <Link href="/business/global-programmes">Global programmes</Link>
+            {paths.includes("/business/global-programmes") && (
+              <Link href="/business/global-programmes">Global programmes</Link>
+            )}
           </details>
         </div>
       </details>

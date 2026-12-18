@@ -324,6 +324,27 @@ export default async function Admin({
       </>
     );
   } else if (section === "dashboard") {
+    const changes = editorial
+      ? (
+          await db.query(
+            "SELECT path,state,updated_at FROM documents ORDER BY updated_at DESC,path LIMIT 6",
+          )
+        ).rows
+      : [];
+    const alerts = editorial
+      ? (
+          await db.query(
+            "SELECT path,state FROM documents WHERE state IN ('CHANGES_REQUESTED','IN_REVIEW','APPROVED') ORDER BY updated_at ASC LIMIT 10",
+          )
+        ).rows
+      : [];
+    const inbox = allowed("enquiries")
+      ? (
+          await db.query(
+            "SELECT category,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 5",
+          )
+        ).rows
+      : [];
     const counts = editorial
       ? (
           await db.query(
@@ -340,6 +361,43 @@ export default async function Admin({
             {r.state} · {r.count}
           </p>
         ))}
+        {editorial && (
+          <>
+            <h2>Review and publishing</h2>
+            {alerts.length ? (
+              alerts.map((r) => (
+                <p key={r.path}>
+                  <Link href={"/admin/edit?path=" + encodeURIComponent(r.path)}>
+                    {r.path}
+                  </Link>{" "}
+                  · {r.state}
+                </p>
+              ))
+            ) : (
+              <p>No revisions awaiting a decision.</p>
+            )}
+            <h2>Recently updated</h2>
+            {changes.map((r) => (
+              <p key={r.path}>
+                <Link href={"/admin/edit?path=" + encodeURIComponent(r.path)}>
+                  {r.path}
+                </Link>{" "}
+                · {r.state} · {r.updated_at.toISOString().slice(0, 10)}
+              </p>
+            ))}
+          </>
+        )}
+        {allowed("enquiries") && (
+          <>
+            <h2>Recent enquiries</h2>
+            {inbox.map((e, i) => (
+              <p key={i}>
+                {e.category} · {e.status} ·{" "}
+                {e.created_at.toISOString().slice(0, 10)}
+              </p>
+            ))}
+          </>
+        )}
         {allowed("enquiries") && (
           <Link href="/admin/enquiries">
             {
@@ -527,7 +585,7 @@ export default async function Admin({
     const records = await transaction(async (c) => {
       await audit(c, actor.id, "enquiries-read", "queue");
       return c.query(
-        "SELECT e.*,o.state delivery  ,(SELECT coalesce(jsonb_agg(jsonb_build_object('action',action,'note',note,'time',ev.created_at) ORDER BY ev.created_at),'[]') FROM enquiry_events ev WHERE ev.enquiry_id=e.id) history FROM enquiries e JOIN outbox o ON o.enquiry_id=e.id WHERE ($1='' OR e.status=$1) ORDER BY e.created_at DESC LIMIT 50",
+        "SELECT e.*,e.follow_up::text AS follow_up,o.state delivery  ,(SELECT coalesce(jsonb_agg(jsonb_build_object('action',action,'note',note,'time',ev.created_at) ORDER BY ev.created_at),'[]') FROM enquiry_events ev WHERE ev.enquiry_id=e.id) history FROM enquiries e JOIN outbox o ON o.enquiry_id=e.id WHERE ($1='' OR e.status=$1) ORDER BY e.created_at DESC LIMIT 50",
         [q.status ?? ""],
       );
     });

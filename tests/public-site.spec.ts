@@ -99,3 +99,32 @@ test("unmatched routes return a branded non-indexable 404 experience", async ({
     page.getByRole("link", { name: "Return to home" }),
   ).toBeVisible();
 });
+
+test("Site menu supports keyboard, dismissal, touch and enquiry links", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const toggle = page.locator('summary[aria-label="Site menu"]');
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  const division = page.getByRole("link", { name: "IT division", exact: true });
+  await expect(division).toBeVisible();
+  await division.focus();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(division).toBeHidden();
+  if (isMobile) await toggle.tap();
+  else await toggle.click();
+  await division.click();
+  await expect(page).toHaveURL(/\/it-solutions$/);
+  await expect(page.locator("header .survey-link")).toBeVisible();
+  await page.locator("header .survey-link").click();
+  await expect(page.locator('[name="enquiryType"]')).toHaveValue(
+    "network-site-survey",
+  );
+  await expect(
+    page.getByRole("navigation", { name: "Footer navigation" }),
+  ).toBeVisible();
+});

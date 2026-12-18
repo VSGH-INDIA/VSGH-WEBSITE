@@ -136,7 +136,13 @@ export default async function Portal({
               </PortalForm>
             )}
             {r.document_name && (
-              <Link href={"/portal/documents/" + r.id}>{r.document_name}</Link>
+              <Link
+                download
+                prefetch={false}
+                href={"/portal/documents/" + r.id}
+              >
+                {r.document_name}
+              </Link>
             )}
           </article>
         ))}

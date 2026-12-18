@@ -29,7 +29,11 @@ import assert from "node:assert/strict";
         p = await ctx.newPage();
       contexts[role] = p;
       p.setDefaultTimeout(30000);
-      await p.goto(root + "/api/auth/signin?callbackUrl=%2Fadmin");
+      await p.goto(root + "/admin/login");
+      await p
+        .getByRole("link", { name: "Continue with company sign-in" })
+        .click();
+      await p.waitForURL((url) => url.pathname === "/api/auth/signin");
       await p.getByRole("button").first().click();
       await p.waitForURL(
         (u) =>
