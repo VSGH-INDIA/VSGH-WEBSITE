@@ -1,3 +1,5 @@
+import { publicRelease } from "@/lib/public-release";
+import { launchEntries } from "@/content/launch";
 import { cache } from "react";
 import { database } from "@/db/connect";
 import {
@@ -40,6 +42,16 @@ export const menuDefaults = {
   ],
 };
 export const publicMenu = cache(async () => {
+  if (publicRelease())
+    return {
+      ...menuDefaults,
+      paths: [
+        ...new Set([
+          ...IMPLEMENTED_ROUTES,
+          ...launchEntries.map((e) => e.path),
+        ]),
+      ],
+    };
   if (!process.env.DATABASE_URL)
     return {
       primary: PRIMARY_NAV.filter((n) => n.href !== "/it-solutions"),

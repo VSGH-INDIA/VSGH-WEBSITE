@@ -1,3 +1,5 @@
+import { publicRelease } from "@/lib/public-release";
+import { launchPartner } from "@/cms/launch-partner";
 import "server-only";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -11,6 +13,7 @@ import type { CareerVacancy } from "./careers";
 import { overlayPublishedContent } from "./sanitize-cms";
 const page = cache(
   async <T extends object>(path: string, fallback: T): Promise<T> => {
+    if (publicRelease()) return fallback;
     if (!process.env.DATABASE_URL) {
       if (process.env.NODE_ENV === "production")
         throw Error("Authoritative storage unavailable");
@@ -36,6 +39,8 @@ export async function resolveBusinessLine(slug: string) {
 }
 export const resolveSiteSettings = () => page("settings/site", siteSettings);
 async function collection(kind: string) {
+  if (publicRelease())
+    return kind === "partner" ? [launchPartner().partner] : [];
   if (!process.env.DATABASE_URL) return [];
   const { rows } = await database().query(
     "SELECT r.payload FROM documents d JOIN revisions r ON r.document_id=d.id AND r.version=d.published WHERE d.kind=$1 ORDER BY d.path",
