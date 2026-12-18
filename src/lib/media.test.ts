@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isPublicMedia, normalizeMediaAsset, publicMediaOrNull } from "./media";
 
 const approvedPublic = {
-  src: "https://cdn.sanity.io/images/9fys33s1/production/abc-800x600.jpg",
+  src: "/images/example.jpg",
   altText: "Approved public photograph of a materials facility exterior.",
   caption: "Facility exterior",
   credit: "VSGH",
@@ -39,7 +39,7 @@ describe("media model", () => {
     ).toBeNull();
   });
 
-  it("accepts local paths and Sanity CDN only", () => {
+  it("accepts local paths and rejects external origins", () => {
     expect(
       publicMediaOrNull({
         ...approvedPublic,

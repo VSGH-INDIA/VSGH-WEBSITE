@@ -48,6 +48,7 @@ export function MediaAssetView({
     <MediaFrame label={label ?? asset.altText} className={className}>
       <Image
         src={asset.src}
+        unoptimized={asset.src.startsWith("/media/")}
         alt={asset.altText}
         fill
         sizes="(max-width: 64rem) 100vw, 40rem"

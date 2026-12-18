@@ -16,11 +16,13 @@ import { isPublishedPath } from "@/lib/navigation";
 import { isSafeHref } from "@/lib/safe-url";
 import Link from "next/link";
 
-export function ContactPageView({
+import { publicMenu } from "@/cms/navigation";
+export async function ContactPageView({
   page = contactPage,
 }: {
   page?: typeof contactPage;
 }) {
+  const { paths } = await publicMenu();
   return (
     <main id="main">
       <DomainJsonLd
@@ -82,6 +84,14 @@ export function ContactPageView({
       </Section>
       <Section className="vsgh-reveal">
         <Container wide>
+          {paths.includes("/privacy") && (
+            <Link href="/privacy">How we handle your enquiry</Link>
+          )}
+          {process.env.VERCEL_ENV === "preview" && (
+            <p role="note">
+              Preview enquiry form. Use fictitious details for testing.
+            </p>
+          )}
           <ContactEnquiryForm />
         </Container>
       </Section>

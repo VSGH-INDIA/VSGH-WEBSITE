@@ -1,65 +1,34 @@
-# VSGH Website
+# VSGH Website 2.0
 
-Implementation repository for the VSGH external corporate website.
+The Next.js application serves the VSGH corporate website, networking and IT division, staff CMS and private customer portal. PostgreSQL stores editorial revisions, media, identities, enquiries and customer records.
 
-**Stack:** Next.js 16.3.8 · React 19.2.x · TypeScript · Tailwind CSS · Sanity · Vercel · GitHub Actions.
+## Local setup
 
-The public-site application includes the V1 route set, CMS-backed content resolution with typed fallbacks, preview/revalidation endpoints, public sitemap/robots generation, an interactive homepage capability navigator, and the international-business sequence for VSGH India Pvt Ltd. It does not invent business facts, contact channels, customer claims, certifications, or technical results.
+Use Node 24, npm, Python 3 and PostgreSQL. Docker Compose can supply a local database. Copy `.env.example` to `.env.local`, choose a local database password, and set DATABASE_URL to the matching local database on port 55432. Keep local configuration private. Export the configuration for CLI scripts in your shell.
 
-**V1 sitemap authority:** [WEB-081](docs/decisions/VSGH-WEB-081_V1_SITEMAP_AND_INFORMATION_ARCHITECTURE_DECISION_RECORD.md). Public indexing is enabled in source; production publication still requires the release gates below.
-
-**Design tokens in `src/styles/tokens.css`:** PROVISIONAL — NOT FINAL VSGH BRAND TOKENS.
-
-## Setup
-
-```bash
+```sh
 nvm use
 npm ci
-cp .env.example .env.local
+set -a
+. ./.env.local
+set +a
+docker compose --env-file .env.local up -d db
+npm run cms:migrate
+npm run cms:seed
+npm run cms:seed -- --apply --local-fixture
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open the homepage at http://localhost:3000 and the staff entrance at http://localhost:3000/admin. The fixture switch publishes proposed copy for isolated local review and requires a loopback database ending in `_v2`. Omit it in shared environments. Configure an approved OIDC provider before signing into the CMS. Keep PORTAL_ENABLED false until customer operations have owner approval.
 
-## Quality gates
+## Verification and release
 
-```bash
-npm run lint
-npm run typecheck
-npm run format:check
-npm test
-npm run build
-```
+Use `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test` and `npm run build`. Supply a separately migrated loopback VSGH_TEST_DATABASE_URL ending in `_test` to run the database tests. Use the browser configuration in the CI workflow for desktop, mobile and accessibility. Pre-release testing uses a sandbox recipient and independent databases.
 
-## Release gates
-
-The repository is not evidence that the public domain has been deployed. Before a production release, complete and record:
-
-- Approved photography, company/contact details, and any legal/privacy content.
-- Contact delivery configuration: verified Resend sender/recipient, Upstash rate limiting, optional Turnstile pair, privacy/retention policy, and end-to-end delivery testing. The form deliberately fails closed until these exist.
-- Sanity administrator, MFA, editorial workflow, deployed Studio, preview credentials, and revalidation webhook.
-- Vercel/Cloudflare/domain configuration, production environment secrets, preview/UAT, and release approval.
-- E2E, accessibility, and performance verification against the actual deployment.
-
-See [launch readiness](docs/LAUNCH-READINESS.md) for the operational checklist.
-
-## Documentation
-
-- [Documentation index](docs/INDEX.md)
-- [Setup](docs/SETUP.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [CMS](docs/CMS.md)
-- [Security](docs/SECURITY.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Production CMS completion audit](docs/PRODUCTION-CMS-COMPLETION-AUDIT.md)
-- [CMS editor guide](docs/CMS-EDITOR-GUIDE.md)
-- [Contact enquiry operations](docs/CONTACT-ENQUIRY-OPERATIONS.md)
-- [Production validation](docs/PRODUCTION-VALIDATION.md)
-- [Specification conflicts](docs/CONFLICTS.md) — **read before adding pages**
-
-## Rules
-
-- Do not connect PLM, LIMS, ERP, QMS, or engineering repositories.
-- Do not add analytics or third-party trackers without an approved integration.
-- Do not publish proprietary process data, formulations, or unpublished results.
-- Secrets never go in Git.
+- [Implementation and work packages](docs/implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md)
+- [Staff access and editorial workflow](docs/cms-v2/EDITOR-GUIDE.md)
+- [System and data architecture](docs/cms-v2/ARCHITECTURE.md)
+- [Recovery and security operations](docs/cms-v2/SECURITY-AND-OPERATIONS.md)
+- [Migration and rollback](docs/cms-v2/MIGRATION-RUNBOOK.md)
+- [Acceptance evidence](docs/qa/VSGH-WEB-V2-ACCEPTANCE-MATRIX.md)
+- [Release decision](docs/qa/VSGH-WEB-V2-RELEASE-READINESS.md)

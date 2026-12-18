@@ -77,6 +77,7 @@ export function GlobalPartnerDirectory({
                 <span className="relative block h-20 w-full max-w-48">
                   <Image
                     fill
+                    unoptimized={partner.logo.src.startsWith("/media/")}
                     src={partner.logo.src}
                     alt={partner.logo.decorative ? "" : partner.logo.altText}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -117,6 +118,7 @@ export function GlobalPartnerDirectory({
                 <div className="relative h-14 w-36 shrink-0 sm:h-16 sm:w-44">
                   <Image
                     fill
+                    unoptimized={selected.logo.src.startsWith("/media/")}
                     src={selected.logo.src}
                     alt={selected.logo.decorative ? "" : selected.logo.altText}
                     sizes="208px"

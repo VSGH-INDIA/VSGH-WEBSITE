@@ -31,7 +31,7 @@ test("Business cards and CTA preserve the three approved landing-page routes", a
   page,
 }) => {
   await page.goto("/business", { waitUntil: "networkidle" });
-  const links = page.locator('a[href^="/business/"]');
+  const links = page.locator('main a[href^="/business/"]');
   await expect(links).toHaveCount(3);
   await expect(links.nth(0)).toHaveAttribute(
     "href",
@@ -47,31 +47,38 @@ test("Business cards and CTA preserve the three approved landing-page routes", a
   );
 });
 
-test("Global Programmes opens the approved KCNC company profile in a modal", async ({
+test("Global Programmes opens the migrated company profile in a modal", async ({
   page,
 }) => {
   await page.goto("/business/global-programmes", { waitUntil: "networkidle" });
 
+  const synthetic = process.env.VSGH_SYNTHETIC_PARTNER === "1";
+  const company = synthetic
+    ? "Example Test Company"
+    : "Karnataka CNC Tech Pvt. Ltd.";
+  const email = synthetic ? "contact@example.invalid" : "info@kcnctech.com";
   const profileTrigger = page.getByRole("button", {
-    name: "View Karnataka CNC Tech Pvt. Ltd. profile",
+    name: "View " + company + " profile",
   });
   await expect(profileTrigger).toBeVisible();
   await profileTrigger.click();
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(
-    dialog.getByRole("heading", { name: "Karnataka CNC Tech Pvt. Ltd." }),
-  ).toBeVisible();
-  await expect(
-    dialog.getByRole("link", { name: "info@kcnctech.com" }),
-  ).toHaveAttribute("href", "mailto:info@kcnctech.com");
+  await expect(dialog.getByRole("heading", { name: company })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: email })).toHaveAttribute(
+    "href",
+    "mailto:" + email,
+  );
   await expect(
     dialog.getByRole("link", { name: "Visit official website ↗" }),
-  ).toHaveAttribute("href", "https://www.kcnctech.in/");
+  ).toHaveAttribute(
+    "href",
+    synthetic ? "https://example.invalid/" : "https://www.kcnctech.in/",
+  );
 
   await dialog
-    .getByRole("button", { name: "Close Karnataka CNC Tech Pvt. Ltd. profile" })
+    .getByRole("button", { name: "Close " + company + " profile" })
     .click();
   await expect(dialog).toBeHidden();
 });
@@ -90,5 +97,34 @@ test("unmatched routes return a branded non-indexable 404 experience", async ({
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Return to home" }),
+  ).toBeVisible();
+});
+
+test("Site menu supports keyboard, dismissal, touch and enquiry links", async ({
+  page,
+  isMobile,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const toggle = page.locator('summary[aria-label="Site menu"]');
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  const division = page.getByRole("link", { name: "IT division", exact: true });
+  await expect(division).toBeVisible();
+  await division.focus();
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(division).toBeHidden();
+  if (isMobile) await toggle.tap();
+  else await toggle.click();
+  await division.click();
+  await expect(page).toHaveURL(/\/it-solutions$/);
+  await expect(page.locator("header .survey-link")).toBeVisible();
+  await page.locator("header .survey-link").click();
+  await expect(page.locator('[name="enquiryType"]')).toHaveValue(
+    "network-site-survey",
+  );
+  await expect(
+    page.getByRole("navigation", { name: "Footer navigation" }),
   ).toBeVisible();
 });

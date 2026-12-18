@@ -1,28 +1,50 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { previewSecurityHeaders } from "@/lib/security-headers";
-import { approvedStudioOrigins } from "@/sanity/studio-origin";
-
-const PREVIEW_COOKIE = "__prerender_bypass";
-
+import { securityHeaders } from "./lib/security-headers";
 export function proxy(request: NextRequest) {
-  if (!request.cookies.has(PREVIEW_COOKIE)) {
-    return NextResponse.next();
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  let csp = securityHeaders(
+    process.env.VERCEL_ENV === "production",
+    process.env.NODE_ENV === "development",
+  )
+    .find((h) => h.key === "Content-Security-Policy")!
+    .value.replace(
+      "script-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'nonce-" + nonce + "'",
+    );
+  if (
+    request.nextUrl.pathname.startsWith("/api/auth/") &&
+    process.env.OIDC_ISSUER?.startsWith("https://")
+  ) {
+    csp = csp.replace(
+      "form-action 'self'",
+      "form-action 'self' " + new URL(process.env.OIDC_ISSUER).origin,
+    );
   }
-  const response = NextResponse.next();
-  response.headers.set("Cache-Control", "private, no-store");
-  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-  // Draft mode is only ever framed by the approved Studio origin. Public pages
-  // retain the static DENY / frame-ancestors 'none' policy from next.config.ts.
-  const studioOrigin =
-    approvedStudioOrigins()[0] ?? "https://vsgh-india-cms.sanity.studio";
-  response.headers.delete("X-Frame-Options");
-  response.headers.set(
-    "Content-Security-Policy",
-    previewSecurityHeaders(studioOrigin),
+  const previewFrame =
+    request.nextUrl.pathname === "/admin/preview" &&
+    request.nextUrl.searchParams.get("frame") === "1";
+  if (previewFrame)
+    csp = csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'");
+  if (request.nextUrl.pathname === "/admin/preview")
+    csp = csp.replace("frame-src https:", "frame-src 'self' https:");
+  const headers = new Headers(request.headers);
+  headers.set("Content-Security-Policy", csp);
+  headers.set("x-nonce", nonce);
+  headers.set(
+    "x-vsgh-private",
+    /^\/(admin|portal)(?:\/|$)/.test(request.nextUrl.pathname) ? "1" : "0",
   );
-  return response;
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set("Content-Security-Policy", csp);
+  if (previewFrame) res.headers.set("X-Frame-Options", "SAMEORIGIN");
+  if (process.env.VERCEL_ENV === "preview")
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  if (/^\/(admin|portal|api)(?:\/|$)/.test(request.nextUrl.pathname)) {
+    res.headers.set("Cache-Control", "private, no-store");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
+  return res;
 }
-
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|images/).*)"],
 };

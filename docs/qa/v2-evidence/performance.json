@@ -1,0 +1,101 @@
+{
+  "method": "Chromium cold context, no throttling, 3 samples per viewport. LCP in ms. Local and hosted origins differ. No field INP.",
+  "results": [
+    {
+      "origin": "https://vsghindia.com",
+      "width": 390,
+      "sample": 1,
+      "lcp": 1012,
+      "cls": 0,
+      "jsBytes": 165878
+    },
+    {
+      "origin": "https://vsghindia.com",
+      "width": 390,
+      "sample": 2,
+      "lcp": 452,
+      "cls": 0,
+      "jsBytes": 165878
+    },
+    {
+      "origin": "https://vsghindia.com",
+      "width": 390,
+      "sample": 3,
+      "lcp": 400,
+      "cls": 0,
+      "jsBytes": 165878
+    },
+    {
+      "origin": "https://vsghindia.com",
+      "width": 1440,
+      "sample": 1,
+      "lcp": 484,
+      "cls": 0.0002623563957475994,
+      "jsBytes": 165878
+    },
+    {
+      "origin": "https://vsghindia.com",
+      "width": 1440,
+      "sample": 2,
+      "lcp": 460,
+      "cls": 0.0002623563957475994,
+      "jsBytes": 165878
+    },
+    {
+      "origin": "https://vsghindia.com",
+      "width": 1440,
+      "sample": 3,
+      "lcp": 340,
+      "cls": 0,
+      "jsBytes": 165878
+    },
+    {
+      "origin": "http://127.0.0.1:4186",
+      "width": 390,
+      "sample": 1,
+      "lcp": 344,
+      "cls": 0,
+      "jsBytes": 152828
+    },
+    {
+      "origin": "http://127.0.0.1:4186",
+      "width": 390,
+      "sample": 2,
+      "lcp": 88,
+      "cls": 0,
+      "jsBytes": 152828
+    },
+    {
+      "origin": "http://127.0.0.1:4186",
+      "width": 390,
+      "sample": 3,
+      "lcp": 156,
+      "cls": 0,
+      "jsBytes": 152828
+    },
+    {
+      "origin": "http://127.0.0.1:4186",
+      "width": 1440,
+      "sample": 1,
+      "lcp": 88,
+      "cls": 0,
+      "jsBytes": 152828
+    },
+    {
+      "origin": "http://127.0.0.1:4186",
+      "width": 1440,
+      "sample": 2,
+      "lcp": 88,
+      "cls": 0,
+      "jsBytes": 152828
+    },
+    {
+      "origin": "http://127.0.0.1:4186",
+      "width": 1440,
+      "sample": 3,
+      "lcp": 88,
+      "cls": 0,
+      "jsBytes": 152828
+    }
+  ]
+}

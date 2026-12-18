@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { insightArticles } from "@/content/insight-articles";
 import { normalizeInsightArticles } from "@/content/insight-articles";
-import {
-  INSIGHT_ARTICLE_PREVIEW_QUERY,
-  INSIGHT_ARTICLE_QUERY,
-  INSIGHT_ARTICLES_PREVIEW_QUERY,
-  INSIGHT_ARTICLES_QUERY,
-} from "@/sanity/queries";
 
 describe("insight article publication filter", () => {
   it("keeps the static fallback empty", () => {
@@ -64,14 +58,15 @@ describe("insight article publication filter", () => {
     expect(preview[0]?.status).toBe("draft");
   });
 
-  it("uses published-only GROQ for the public list and slug family", () => {
-    expect(INSIGHT_ARTICLES_QUERY).toContain('lifecycle == "published"');
-    expect(INSIGHT_ARTICLE_QUERY).toContain("slug.current == $slug");
-    expect(INSIGHT_ARTICLE_QUERY).toContain('lifecycle == "published"');
-    expect(INSIGHT_ARTICLES_PREVIEW_QUERY).not.toContain(
-      'lifecycle == "published"]',
-    );
-    expect(INSIGHT_ARTICLE_PREVIEW_QUERY).toContain('lifecycle != "archived"');
-    expect(INSIGHT_ARTICLES_PREVIEW_QUERY).toContain('lifecycle != "archived"');
+  it("excludes archived and malformed articles from public reads", () => {
+    expect(
+      normalizeInsightArticles(
+        [
+          { slug: "archived", title: "Archived", lifecycle: "archived" },
+          { slug: "../admin", title: "Invalid", lifecycle: "published" },
+        ],
+        "published",
+      ),
+    ).toEqual([]);
   });
 });

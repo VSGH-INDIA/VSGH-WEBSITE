@@ -1,5 +1,7 @@
 # CMS migration plan
 
+> Website 1.x historical record. The networking-first V2 branch uses the [V2 implementation record](implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md) and [custom CMS architecture](cms-v2/ARCHITECTURE.md) for current development.
+
 Use this plan for controlled public migration only; it is not permission to import internal records.
 
 1. Confirm the business owner has approved the wording and supplied approved public imagery.

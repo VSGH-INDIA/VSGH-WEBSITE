@@ -1,5 +1,7 @@
 # VSGH CMS content migration plan
 
+> Website 1.x historical record. The networking-first V2 branch uses the [V2 implementation record](../implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md) and [custom CMS architecture](../cms-v2/ARCHITECTURE.md) for current development.
+
 **Document:** VSGH-CMS-CONTENT-MIGRATION-PLAN-001  
 **Task:** TASK-017  
 **Status:** Plan only — **DO NOT execute bulk migration** until the bulk migration gate in VSGH-CMS-PILOT-VERIFICATION-001 is VERIFIED.

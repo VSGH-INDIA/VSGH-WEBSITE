@@ -1,8 +1,8 @@
+import { receive, DuplicateConflict } from "@/cms/enquiries";
 import { NextResponse } from "next/server";
 import {
   contactEnquirySchema,
   contactRequestId,
-  deliverContactEnquiry,
   hasValidFormTiming,
   isSameSiteContactRequest,
   logContactEvent,
@@ -14,7 +14,12 @@ import {
 export const runtime = "nodejs";
 
 function response(
-  body: { ok: boolean; error?: string },
+  body: {
+    ok: boolean;
+    error?: string;
+    reference?: string;
+    status?: "RECEIVED";
+  },
   status: number,
   requestId: string,
 ) {
@@ -53,7 +58,25 @@ export async function POST(request: Request) {
   }
   let raw: string;
   try {
-    raw = await request.text();
+    const reader = request.body?.getReader();
+    if (!reader) throw Error();
+    const chunks: Uint8Array[] = [];
+    let length = 0;
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) break;
+      length += part.value.byteLength;
+      if (length > MAX_CONTACT_BODY_BYTES) {
+        await reader.cancel();
+        return response(
+          { ok: false, error: "Request is too large." },
+          413,
+          requestId,
+        );
+      }
+      chunks.push(part.value);
+    }
+    raw = Buffer.concat(chunks).toString("utf8");
   } catch {
     logContactEvent({ requestId, event: "rejected", status: 400, startedAt });
     return response(
@@ -94,7 +117,10 @@ export async function POST(request: Request) {
       requestId,
     );
   }
-  const rateLimit = await rateLimitContact(request);
+  const rateLimit = await rateLimitContact(request).catch(() => ({
+    ok: false as const,
+    reason: "unconfigured" as const,
+  }));
   if (!rateLimit.ok) {
     const status = rateLimit.reason === "limited" ? 429 : 503;
     logContactEvent({
@@ -130,34 +156,31 @@ export async function POST(request: Request) {
       requestId,
     );
   }
-  const delivery = await deliverContactEnquiry(parsed.data);
-  if (!delivery.ok) {
-    const status = delivery.reason === "unconfigured" ? 503 : 502;
+  try {
+    const reference = await receive(parsed.data);
     logContactEvent({
       requestId,
-      event: "delivery_failed",
+      event: "accepted",
       enquiryType: parsed.data.enquiryType,
-      status,
+      status: 201,
       startedAt,
     });
+    return response(
+      { ok: true, reference, status: "RECEIVED" },
+      201,
+      requestId,
+    );
+  } catch (error) {
     return response(
       {
         ok: false,
         error:
-          delivery.reason === "unconfigured"
-            ? "Enquiries are not configured yet. Please use the published company locations."
-            : "We could not send your enquiry. Please try again later.",
+          error instanceof DuplicateConflict
+            ? "This request reference was already used."
+            : "Unable to record this enquiry. Please retry.",
       },
-      status,
+      error instanceof DuplicateConflict ? 409 : 503,
       requestId,
     );
   }
-  logContactEvent({
-    requestId,
-    event: "accepted",
-    enquiryType: parsed.data.enquiryType,
-    status: 200,
-    startedAt,
-  });
-  return response({ ok: true }, 200, requestId);
 }

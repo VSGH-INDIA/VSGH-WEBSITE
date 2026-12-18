@@ -7,7 +7,7 @@ const partner = {
   companyName: "Example Industries",
   overview: "An approved public company profile.",
   logo: {
-    src: "https://cdn.sanity.io/images/example/production/logo.png",
+    src: "/images/example.jpg",
     alt: "Example Industries logo",
     approvalStatus: "approved",
     visibility: "public",

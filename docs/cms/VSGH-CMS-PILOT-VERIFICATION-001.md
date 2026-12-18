@@ -1,5 +1,7 @@
 # VSGH CMS Insights pilot verification
 
+> Website 1.x historical record. The networking-first V2 branch uses the [V2 implementation record](../implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md) and [custom CMS architecture](../cms-v2/ARCHITECTURE.md) for current development.
+
 **Document:** VSGH-CMS-PILOT-VERIFICATION-001  
 **Task:** TASK-017  
 **Date:** 2026-08-19  

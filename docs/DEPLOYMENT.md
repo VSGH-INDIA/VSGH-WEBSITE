@@ -1,5 +1,7 @@
 # Deployment
 
+> Website 1.x historical record. The networking-first V2 branch uses the [V2 implementation record](implementation/VSGH-WEB-V2-IMPLEMENTATION-REPORT.md) and [custom CMS architecture](cms-v2/ARCHITECTURE.md) for current development.
+
 Production hosting: Vercel Pro (WEB-046). CI: GitHub Actions, then Vercel preview/production (WEB-052).
 
 ## Pipeline

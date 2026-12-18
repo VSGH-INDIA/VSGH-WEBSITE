@@ -1,6 +1,6 @@
 import { BUSINESS_LINE_PATHS } from "@/content/business-lines";
 
-export const PRIMARY_NAV = [
+export const CORPORATE_NAV = [
   { label: "About", href: "/about/company" },
   { label: "Business", href: "/business" },
   { label: "Materials", href: "/materials/overview" },
@@ -13,6 +13,17 @@ export const PRIMARY_NAV = [
   { label: "Contact", href: "/contact" },
 ] as const;
 
+export const PRIMARY_NAV = [
+  { label: "IT Solutions", href: "/it-solutions" },
+  {
+    label: "Aerospace & Defence",
+    href: "/business/aerospace-systems-components",
+  },
+  { label: "Advanced Materials", href: "/materials/overview" },
+  { label: "Industrial Trade", href: "/business/imports-exports" },
+  { label: "About", href: "/about/company" },
+  { label: "Insights", href: "/insights" },
+] as const;
 export const ABOUT_NAV = [
   { label: "Company", href: "/about/company" },
   { label: "Vision", href: "/about/vision" },
@@ -82,6 +93,7 @@ export function isPublishedPath(href: string): boolean {
 }
 
 export function isPrimaryNavCurrent(href: string, pathname: string): boolean {
+  if (href.startsWith("/business/")) return pathname === href;
   for (const domain of CURRENT_DOMAINS) {
     if (href.startsWith(domain.hrefPrefix)) {
       return pathname.startsWith(domain.pathPrefix);

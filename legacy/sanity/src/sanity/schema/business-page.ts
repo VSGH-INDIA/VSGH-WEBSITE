@@ -65,7 +65,7 @@ export const businessPage = defineType({
       title: "Business lines",
       type: "array",
       group: "content",
-      validation: (rule) => rule.required().min(3).max(3),
+      validation: (rule) => rule.required().min(1).max(16),
       of: [
         {
           type: "object",

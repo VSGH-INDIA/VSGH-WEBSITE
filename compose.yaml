@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: vsgh_v2
+      POSTGRES_USER: vsgh_local
+      POSTGRES_PASSWORD: ${VSGH_LOCAL_DB_PASSWORD:?Set a local-only database password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - vsgh_local_data:/var/lib/postgresql
+volumes:
+  vsgh_local_data:

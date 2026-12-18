@@ -1,0 +1,908 @@
+{
+  "routes": [
+    {
+      "path": "/about/company",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/company"
+    },
+    {
+      "path": "/about/vision",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/vision"
+    },
+    {
+      "path": "/about/mission",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/mission"
+    },
+    {
+      "path": "/about/leadership",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/leadership"
+    },
+    {
+      "path": "/about/scientific-integrity",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/scientific-integrity"
+    },
+    {
+      "path": "/about/quality",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/quality"
+    },
+    {
+      "path": "/about/facilities",
+      "status": 200,
+      "canonical": "https://vsghindia.com/about/facilities"
+    },
+    {
+      "path": "/materials/overview",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/overview"
+    },
+    {
+      "path": "/materials/material-development",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/material-development"
+    },
+    {
+      "path": "/materials/metallurgy",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/metallurgy"
+    },
+    {
+      "path": "/materials/processing",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/processing"
+    },
+    {
+      "path": "/materials/qualification",
+      "status": 200,
+      "canonical": "https://vsghindia.com/materials/qualification"
+    },
+    {
+      "path": "/technology/resource-recovery",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/resource-recovery"
+    },
+    {
+      "path": "/technology/purification",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/purification"
+    },
+    {
+      "path": "/technology/alloy-development",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/alloy-development"
+    },
+    {
+      "path": "/technology/advanced-materials",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/advanced-materials"
+    },
+    {
+      "path": "/technology/manufacturing",
+      "status": 200,
+      "canonical": "https://vsghindia.com/technology/manufacturing"
+    },
+    {
+      "path": "/applications/aerospace",
+      "status": 200,
+      "canonical": "https://vsghindia.com/applications/aerospace"
+    },
+    {
+      "path": "/applications/defense",
+      "status": 200,
+      "canonical": "https://vsghindia.com/applications/defense"
+    },
+    {
+      "path": "/applications/space",
+      "status": 200,
+      "canonical": "https://vsghindia.com/applications/space"
+    },
+    {
+      "path": "/applications/advanced-industrial",
+      "status": 200,
+      "canonical": "https://vsghindia.com/applications/advanced-industrial"
+    },
+    {
+      "path": "/research/overview",
+      "status": 200,
+      "canonical": "https://vsghindia.com/research/overview"
+    },
+    {
+      "path": "/research/research-areas",
+      "status": 200,
+      "canonical": "https://vsghindia.com/research/research-areas"
+    },
+    {
+      "path": "/research/publications",
+      "status": 200,
+      "canonical": "https://vsghindia.com/research/publications"
+    },
+    {
+      "path": "/business/aerospace-systems-components",
+      "status": 200,
+      "canonical": "https://vsghindia.com/business/aerospace-systems-components"
+    },
+    {
+      "path": "/business/imports-exports",
+      "status": 200,
+      "canonical": "https://vsghindia.com/business/imports-exports"
+    },
+    {
+      "path": "/business/global-programmes",
+      "status": 200,
+      "canonical": "https://vsghindia.com/business/global-programmes"
+    },
+    {
+      "path": "/business",
+      "status": 200,
+      "canonical": "https://vsghindia.com/business"
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "canonical": "https://vsghindia.com/contact"
+    },
+    {
+      "path": "/careers",
+      "status": 200,
+      "canonical": "https://vsghindia.com/careers"
+    },
+    {
+      "path": "/insights",
+      "status": 200,
+      "canonical": "https://vsghindia.com/insights"
+    },
+    {
+      "path": "/sustainability",
+      "status": 200,
+      "canonical": "https://vsghindia.com/sustainability"
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "canonical": "https://vsghindia.com"
+    },
+    {
+      "path": "/industries",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries"
+    },
+    {
+      "path": "/industries/corporate-offices",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/corporate-offices"
+    },
+    {
+      "path": "/industries/education",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/education"
+    },
+    {
+      "path": "/industries/engineering-research",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/engineering-research"
+    },
+    {
+      "path": "/industries/healthcare",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/healthcare"
+    },
+    {
+      "path": "/industries/logistics",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/logistics"
+    },
+    {
+      "path": "/industries/manufacturing",
+      "status": 200,
+      "canonical": "https://vsghindia.com/industries/manufacturing"
+    },
+    {
+      "path": "/it-solutions",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions"
+    },
+    {
+      "path": "/it-solutions/data-centre-solutions",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/data-centre-solutions"
+    },
+    {
+      "path": "/it-solutions/enterprise-wireless",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/enterprise-wireless"
+    },
+    {
+      "path": "/it-solutions/fibre-optic-solutions",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/fibre-optic-solutions"
+    },
+    {
+      "path": "/it-solutions/it-infrastructure",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/it-infrastructure"
+    },
+    {
+      "path": "/it-solutions/lan-wan",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/lan-wan"
+    },
+    {
+      "path": "/it-solutions/maintenance-support",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/maintenance-support"
+    },
+    {
+      "path": "/it-solutions/managed-services",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/managed-services"
+    },
+    {
+      "path": "/it-solutions/network-security",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/network-security"
+    },
+    {
+      "path": "/it-solutions/network-services",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/network-services"
+    },
+    {
+      "path": "/it-solutions/structured-cabling",
+      "status": 200,
+      "canonical": "https://vsghindia.com/it-solutions/structured-cabling"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 360,
+      "height": 800,
+      "ctaBottom": 538
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "ctaBottom": 524
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "ctaBottom": 459
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "ctaBottom": 504
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "ctaBottom": 616
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "ctaBottom": 693
+    }
+  ],
+  "externalRequests": [],
+  "links": [
+    {
+      "path": "/",
+      "status": 200
+    },
+    {
+      "path": "/about/company",
+      "status": 200
+    },
+    {
+      "path": "/about/facilities",
+      "status": 200
+    },
+    {
+      "path": "/about/leadership",
+      "status": 200
+    },
+    {
+      "path": "/about/mission",
+      "status": 200
+    },
+    {
+      "path": "/about/quality",
+      "status": 200
+    },
+    {
+      "path": "/about/scientific-integrity",
+      "status": 200
+    },
+    {
+      "path": "/about/vision",
+      "status": 200
+    },
+    {
+      "path": "/applications/advanced-industrial",
+      "status": 200
+    },
+    {
+      "path": "/applications/aerospace",
+      "status": 200
+    },
+    {
+      "path": "/applications/defense",
+      "status": 200
+    },
+    {
+      "path": "/applications/space",
+      "status": 200
+    },
+    {
+      "path": "/business",
+      "status": 200
+    },
+    {
+      "path": "/business/aerospace-systems-components",
+      "status": 200
+    },
+    {
+      "path": "/business/global-programmes",
+      "status": 200
+    },
+    {
+      "path": "/business/imports-exports",
+      "status": 200
+    },
+    {
+      "path": "/careers",
+      "status": 200
+    },
+    {
+      "path": "/contact",
+      "status": 200
+    },
+    {
+      "path": "/industries",
+      "status": 200
+    },
+    {
+      "path": "/industries/corporate-offices",
+      "status": 200
+    },
+    {
+      "path": "/industries/education",
+      "status": 200
+    },
+    {
+      "path": "/industries/engineering-research",
+      "status": 200
+    },
+    {
+      "path": "/industries/healthcare",
+      "status": 200
+    },
+    {
+      "path": "/industries/logistics",
+      "status": 200
+    },
+    {
+      "path": "/industries/manufacturing",
+      "status": 200
+    },
+    {
+      "path": "/insights",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/data-centre-solutions",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/enterprise-wireless",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/fibre-optic-solutions",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/it-infrastructure",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/lan-wan",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/maintenance-support",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/managed-services",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/network-security",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/network-services",
+      "status": 200
+    },
+    {
+      "path": "/it-solutions/structured-cabling",
+      "status": 200
+    },
+    {
+      "path": "/materials/material-development",
+      "status": 200
+    },
+    {
+      "path": "/materials/metallurgy",
+      "status": 200
+    },
+    {
+      "path": "/materials/overview",
+      "status": 200
+    },
+    {
+      "path": "/materials/processing",
+      "status": 200
+    },
+    {
+      "path": "/materials/qualification",
+      "status": 200
+    },
+    {
+      "path": "/research/overview",
+      "status": 200
+    },
+    {
+      "path": "/research/publications",
+      "status": 200
+    },
+    {
+      "path": "/research/research-areas",
+      "status": 200
+    },
+    {
+      "path": "/sustainability",
+      "status": 200
+    },
+    {
+      "path": "/technology/advanced-materials",
+      "status": 200
+    },
+    {
+      "path": "/technology/alloy-development",
+      "status": 200
+    },
+    {
+      "path": "/technology/manufacturing",
+      "status": 200
+    },
+    {
+      "path": "/technology/purification",
+      "status": 200
+    },
+    {
+      "path": "/technology/resource-recovery",
+      "status": 200
+    }
+  ],
+  "responsivePages": [
+    {
+      "path": "/about/company",
+      "width": 390
+    },
+    {
+      "path": "/about/company",
+      "width": 1440
+    },
+    {
+      "path": "/about/vision",
+      "width": 390
+    },
+    {
+      "path": "/about/vision",
+      "width": 1440
+    },
+    {
+      "path": "/about/mission",
+      "width": 390
+    },
+    {
+      "path": "/about/mission",
+      "width": 1440
+    },
+    {
+      "path": "/about/leadership",
+      "width": 390
+    },
+    {
+      "path": "/about/leadership",
+      "width": 1440
+    },
+    {
+      "path": "/about/scientific-integrity",
+      "width": 390
+    },
+    {
+      "path": "/about/scientific-integrity",
+      "width": 1440
+    },
+    {
+      "path": "/about/quality",
+      "width": 390
+    },
+    {
+      "path": "/about/quality",
+      "width": 1440
+    },
+    {
+      "path": "/about/facilities",
+      "width": 390
+    },
+    {
+      "path": "/about/facilities",
+      "width": 1440
+    },
+    {
+      "path": "/materials/overview",
+      "width": 390
+    },
+    {
+      "path": "/materials/overview",
+      "width": 1440
+    },
+    {
+      "path": "/materials/material-development",
+      "width": 390
+    },
+    {
+      "path": "/materials/material-development",
+      "width": 1440
+    },
+    {
+      "path": "/materials/metallurgy",
+      "width": 390
+    },
+    {
+      "path": "/materials/metallurgy",
+      "width": 1440
+    },
+    {
+      "path": "/materials/processing",
+      "width": 390
+    },
+    {
+      "path": "/materials/processing",
+      "width": 1440
+    },
+    {
+      "path": "/materials/qualification",
+      "width": 390
+    },
+    {
+      "path": "/materials/qualification",
+      "width": 1440
+    },
+    {
+      "path": "/technology/resource-recovery",
+      "width": 390
+    },
+    {
+      "path": "/technology/resource-recovery",
+      "width": 1440
+    },
+    {
+      "path": "/technology/purification",
+      "width": 390
+    },
+    {
+      "path": "/technology/purification",
+      "width": 1440
+    },
+    {
+      "path": "/technology/alloy-development",
+      "width": 390
+    },
+    {
+      "path": "/technology/alloy-development",
+      "width": 1440
+    },
+    {
+      "path": "/technology/advanced-materials",
+      "width": 390
+    },
+    {
+      "path": "/technology/advanced-materials",
+      "width": 1440
+    },
+    {
+      "path": "/technology/manufacturing",
+      "width": 390
+    },
+    {
+      "path": "/technology/manufacturing",
+      "width": 1440
+    },
+    {
+      "path": "/applications/aerospace",
+      "width": 390
+    },
+    {
+      "path": "/applications/aerospace",
+      "width": 1440
+    },
+    {
+      "path": "/applications/defense",
+      "width": 390
+    },
+    {
+      "path": "/applications/defense",
+      "width": 1440
+    },
+    {
+      "path": "/applications/space",
+      "width": 390
+    },
+    {
+      "path": "/applications/space",
+      "width": 1440
+    },
+    {
+      "path": "/applications/advanced-industrial",
+      "width": 390
+    },
+    {
+      "path": "/applications/advanced-industrial",
+      "width": 1440
+    },
+    {
+      "path": "/research/overview",
+      "width": 390
+    },
+    {
+      "path": "/research/overview",
+      "width": 1440
+    },
+    {
+      "path": "/research/research-areas",
+      "width": 390
+    },
+    {
+      "path": "/research/research-areas",
+      "width": 1440
+    },
+    {
+      "path": "/research/publications",
+      "width": 390
+    },
+    {
+      "path": "/research/publications",
+      "width": 1440
+    },
+    {
+      "path": "/business/aerospace-systems-components",
+      "width": 390
+    },
+    {
+      "path": "/business/aerospace-systems-components",
+      "width": 1440
+    },
+    {
+      "path": "/business/imports-exports",
+      "width": 390
+    },
+    {
+      "path": "/business/imports-exports",
+      "width": 1440
+    },
+    {
+      "path": "/business/global-programmes",
+      "width": 390
+    },
+    {
+      "path": "/business/global-programmes",
+      "width": 1440
+    },
+    {
+      "path": "/business",
+      "width": 390
+    },
+    {
+      "path": "/business",
+      "width": 1440
+    },
+    {
+      "path": "/contact",
+      "width": 390
+    },
+    {
+      "path": "/contact",
+      "width": 1440
+    },
+    {
+      "path": "/careers",
+      "width": 390
+    },
+    {
+      "path": "/careers",
+      "width": 1440
+    },
+    {
+      "path": "/insights",
+      "width": 390
+    },
+    {
+      "path": "/insights",
+      "width": 1440
+    },
+    {
+      "path": "/sustainability",
+      "width": 390
+    },
+    {
+      "path": "/sustainability",
+      "width": 1440
+    },
+    {
+      "path": "/",
+      "width": 390
+    },
+    {
+      "path": "/",
+      "width": 1440
+    },
+    {
+      "path": "/industries",
+      "width": 390
+    },
+    {
+      "path": "/industries",
+      "width": 1440
+    },
+    {
+      "path": "/industries/corporate-offices",
+      "width": 390
+    },
+    {
+      "path": "/industries/corporate-offices",
+      "width": 1440
+    },
+    {
+      "path": "/industries/education",
+      "width": 390
+    },
+    {
+      "path": "/industries/education",
+      "width": 1440
+    },
+    {
+      "path": "/industries/engineering-research",
+      "width": 390
+    },
+    {
+      "path": "/industries/engineering-research",
+      "width": 1440
+    },
+    {
+      "path": "/industries/healthcare",
+      "width": 390
+    },
+    {
+      "path": "/industries/healthcare",
+      "width": 1440
+    },
+    {
+      "path": "/industries/logistics",
+      "width": 390
+    },
+    {
+      "path": "/industries/logistics",
+      "width": 1440
+    },
+    {
+      "path": "/industries/manufacturing",
+      "width": 390
+    },
+    {
+      "path": "/industries/manufacturing",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/data-centre-solutions",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/data-centre-solutions",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/enterprise-wireless",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/enterprise-wireless",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/fibre-optic-solutions",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/fibre-optic-solutions",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/it-infrastructure",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/it-infrastructure",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/lan-wan",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/lan-wan",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/maintenance-support",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/maintenance-support",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/managed-services",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/managed-services",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/network-security",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/network-security",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/network-services",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/network-services",
+      "width": 1440
+    },
+    {
+      "path": "/it-solutions/structured-cabling",
+      "width": 390
+    },
+    {
+      "path": "/it-solutions/structured-cabling",
+      "width": 1440
+    }
+  ]
+}

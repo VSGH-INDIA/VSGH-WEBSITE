@@ -1,6 +1,5 @@
 import { AboutPageView } from "@/components/about/about-page-view";
 import { CapabilityPageView } from "@/components/domain/capability-page-view";
-import { PreviewBanner } from "@/components/layout/preview-banner";
 import type { AboutPageContent } from "@/content/about";
 import {
   resolveAboutPage,
@@ -9,9 +8,7 @@ import {
 } from "@/content/resolve";
 import { insightsPage } from "@/content/insights";
 import type { CapabilityPageContent } from "@/content/types";
-import { previewRobotsMetadata } from "@/lib/indexing";
 import { pageMetadata } from "@/lib/seo";
-import { isPreviewSession } from "@/sanity/preview-session";
 
 export function capabilityRoute(
   fallback: CapabilityPageContent,
@@ -25,20 +22,13 @@ export function capabilityRoute(
         description: page.description,
         path: page.path,
       });
-      if (await isPreviewSession()) {
-        return {
-          ...metadata,
-          robots: previewRobotsMetadata(),
-        };
-      }
       return metadata;
     },
     Page: async () => {
       const page = await resolveCapabilityPage(fallback);
-      const preview = await isPreviewSession();
+
       return (
         <>
-          {preview ? <PreviewBanner /> : null}
           <CapabilityPageView page={page} nav={nav} />
         </>
       );
@@ -55,21 +45,14 @@ export function insightsRoute() {
         description: page.description,
         path: page.path,
       });
-      if (await isPreviewSession()) {
-        return {
-          ...metadata,
-          robots: previewRobotsMetadata(),
-        };
-      }
       return metadata;
     },
     Page: async () => {
       const page = await resolveCapabilityPage(insightsPage);
       const articles = await resolveInsightArticles();
-      const preview = await isPreviewSession();
+
       return (
         <>
-          {preview ? <PreviewBanner /> : null}
           <CapabilityPageView page={page} articles={articles} />
         </>
       );
@@ -86,20 +69,13 @@ export function aboutRoute(fallback: AboutPageContent) {
         description: page.description,
         path: page.path,
       });
-      if (await isPreviewSession()) {
-        return {
-          ...metadata,
-          robots: previewRobotsMetadata(),
-        };
-      }
       return metadata;
     },
     Page: async () => {
       const page = await resolveAboutPage(fallback);
-      const preview = await isPreviewSession();
+
       return (
         <>
-          {preview ? <PreviewBanner /> : null}
           <AboutPageView page={page} />
         </>
       );
