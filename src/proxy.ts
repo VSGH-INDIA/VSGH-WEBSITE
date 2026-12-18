@@ -1,6 +1,19 @@
+import { publicRelease } from "@/lib/public-release";
 import { NextResponse, type NextRequest } from "next/server";
 import { securityHeaders } from "./lib/security-headers";
 export function proxy(request: NextRequest) {
+  if (
+    publicRelease() &&
+    /^\/(admin|portal|api\/auth)(?:\/|$)/i.test(request.nextUrl.pathname)
+  ) {
+    return new NextResponse(null, {
+      status: 404,
+      headers: {
+        "Cache-Control": "private, no-store",
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+      },
+    });
+  }
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   let csp = securityHeaders(
     process.env.VERCEL_ENV === "production",

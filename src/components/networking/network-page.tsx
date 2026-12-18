@@ -31,6 +31,9 @@ function Cards({ entries }: { entries: Entry[] }) {
           <h3>
             {e.content.title} <span aria-hidden>↗</span>
           </h3>
+          {e.kind === "service" && e.content.readiness === "ENQUIRY_ONLY" && (
+            <span className="net-kicker">Enquiry only</span>
+          )}
           <p>{e.content.summary}</p>
         </Link>
       ))}
@@ -178,6 +181,11 @@ export async function NetworkPage({
             )}
           </p>
           <h1>{c.title}</h1>
+          {entry.kind === "service" && c.readiness === "ENQUIRY_ONLY" && (
+            <p className="net-kicker">
+              Enquiry only · Availability subject to review
+            </p>
+          )}
           <p className="net-lede">{c.summary}</p>
           <div className="net-actions">
             {canContact && (

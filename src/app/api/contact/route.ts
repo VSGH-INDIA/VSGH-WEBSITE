@@ -1,3 +1,4 @@
+import { publicRelease } from "@/lib/public-release";
 import { receive, DuplicateConflict } from "@/cms/enquiries";
 import { NextResponse } from "next/server";
 import {
@@ -35,6 +36,16 @@ export function GET() {
 
 export async function POST(request: Request) {
   const requestId = contactRequestId();
+  if (publicRelease())
+    return response(
+      {
+        ok: false,
+        error:
+          "Online enquiries are unavailable. Please use the office addresses on our contact page.",
+      },
+      503,
+      requestId,
+    );
   const startedAt = Date.now();
   const contentLength = Number(request.headers.get("content-length"));
   if (

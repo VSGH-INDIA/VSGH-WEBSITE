@@ -1,9 +1,12 @@
+import { publicRelease } from "@/lib/public-release";
+import { launchEntries } from "@/content/launch";
 import "server-only";
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { database } from "@/db/connect";
 import { contentSchema, type Entry } from "./model";
 export const publishedEntries = cache(async (): Promise<Entry[]> => {
+  if (publicRelease()) return launchEntries;
   if (!process.env.DATABASE_URL) return [];
   const { rows } = await database().query(
     "SELECT d.path,d.kind,r.payload FROM documents d JOIN revisions r ON r.document_id=d.id AND r.version=d.published WHERE d.kind IN ('homepage','division','service','industry','project','landing') ORDER BY d.path",
@@ -38,6 +41,7 @@ export async function routeEntry(path: string) {
   const entries = await publishedEntries();
   const entry = entries.find((e) => e.path === path);
   if (entry) return entry;
+  if (publicRelease()) notFound();
   if (process.env.DATABASE_URL) {
     const {
       rows: [r],

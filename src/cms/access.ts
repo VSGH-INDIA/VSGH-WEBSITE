@@ -1,3 +1,4 @@
+import { publicRelease } from "@/lib/public-release";
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { database } from "@/db/connect";
@@ -11,6 +12,7 @@ export type Role =
   | "auditor";
 export type Actor = { id: string; role: Role };
 export function authSettings() {
+  if (publicRelease()) return null;
   const {
     AUTH_URL,
     AUTH_SECRET,

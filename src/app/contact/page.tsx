@@ -13,12 +13,18 @@ export async function generateMetadata() {
   return metadata;
 }
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ enquiry?: string | string[] }>;
+}) {
   const page = await resolveContactPage(contactPage);
 
+  const { enquiry } = await searchParams;
   return (
-    <>
-      <ContactPageView page={page} />
-    </>
+    <ContactPageView
+      page={page}
+      enquiry={typeof enquiry === "string" ? enquiry : null}
+    />
   );
 }

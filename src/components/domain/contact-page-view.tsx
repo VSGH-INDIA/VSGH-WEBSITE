@@ -1,3 +1,5 @@
+import { publicRelease } from "@/lib/public-release";
+import { ENQUIRY_TYPE_LABELS, isEnquiryType } from "@/content/contact-enquiry";
 import { DomainJsonLd } from "@/components/domain/domain-json-ld";
 import { ContactEnquiryForm } from "@/components/domain/contact-enquiry-form";
 import { MediaPlaceholder } from "@/components/home/media-placeholder";
@@ -19,10 +21,26 @@ import Link from "next/link";
 import { publicMenu } from "@/cms/navigation";
 export async function ContactPageView({
   page = contactPage,
+  enquiry = null,
 }: {
   page?: typeof contactPage;
+  enquiry?: string | null;
 }) {
   const { paths } = await publicMenu();
+  const postal = publicRelease();
+  const topic = isEnquiryType(enquiry)
+    ? ENQUIRY_TYPE_LABELS[enquiry]
+    : "Business enquiries";
+  const categories = postal
+    ? [
+        {
+          id: "network",
+          title: "Enterprise networking & IT infrastructure",
+          body: "Site surveys, quotations, cabling, wireless networks and infrastructure support.",
+        },
+        ...page.categories,
+      ]
+    : page.categories;
   return (
     <main id="main">
       <DomainJsonLd
@@ -33,68 +51,55 @@ export async function ContactPageView({
         parentName="Contact"
         parentPath="/"
       />
-      <Hero
-        compact
-        heading="hero"
-        eyebrow={page.eyebrow}
-        headline={page.headline}
-        body={page.lede}
-        media={
-          <MediaPlaceholder
-            label={page.mediaLabel}
-            className="aspect-[16/10] lg:aspect-[4/5]"
-          />
-        }
-        actions={
-          <>
-            <ButtonLink href="/about/company" variant="primary">
-              Company
-            </ButtonLink>
-            <ButtonLink href="/business" variant="secondary">
-              Business
-            </ButtonLink>
-          </>
-        }
-      />
-      <Section className="vsgh-reveal">
-        <Container wide className="space-y-8">
-          <Badge>Enquiry classes</Badge>
-          <Heading as="h2" variant="h2">
-            Legitimate public enquiry
-          </Heading>
-          <ul className="divide-y divide-border border-y border-border">
-            {page.categories.map((item, index) => (
-              <li
-                key={item.id}
-                className="grid gap-4 py-7 md:grid-cols-[4rem_minmax(0,16rem)_minmax(0,1fr)] md:items-baseline"
-              >
-                <p className="font-mono text-[length:var(--vsgh-text-meta)] text-[#9fb7cf]">
-                  /{String(index + 1).padStart(2, "0")}
-                </p>
-                <Heading as="h3" variant="h3">
-                  {item.title}
-                </Heading>
-                <Text size="small" className="text-muted">
-                  {item.body}
-                </Text>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </Section>
-      <Section className="vsgh-reveal">
-        <Container wide>
-          {paths.includes("/privacy") && (
-            <Link href="/privacy">How we handle your enquiry</Link>
-          )}
-          {process.env.VERCEL_ENV === "preview" && (
-            <p role="note">
-              Preview enquiry form. Use fictitious details for testing.
-            </p>
-          )}
-          <ContactEnquiryForm />
-        </Container>
-      </Section>
+      {postal ? (
+        <Section>
+          <Container wide className="space-y-6">
+            <Badge>Contact VSGH · Postal enquiries</Badge>
+            <Heading as="h1" variant="h2">
+              {topic}
+            </Heading>
+            <Text className="max-w-3xl">
+              Please write to the Managing Director, VSGH India Pvt Ltd, at
+              either office below. Include your organisation, return address and
+              a short description of your requirements.
+            </Text>
+            {enquiry === "network-site-survey" || enquiry === "network-rfq" ? (
+              <Text className="max-w-3xl">
+                Include the site location, number of buildings and preferred
+                timeline. Availability and scope are subject to review.
+              </Text>
+            ) : null}
+            <Text className="max-w-3xl text-muted">
+              Please leave out passwords, confidential drawings and restricted
+              technical information.
+            </Text>
+          </Container>
+        </Section>
+      ) : (
+        <Hero
+          compact
+          heading="hero"
+          eyebrow={page.eyebrow}
+          headline={page.headline}
+          body={page.lede}
+          media={
+            <MediaPlaceholder
+              label={page.mediaLabel}
+              className="aspect-[16/10] lg:aspect-[4/5]"
+            />
+          }
+          actions={
+            <>
+              <ButtonLink href="/about/company" variant="primary">
+                Company
+              </ButtonLink>
+              <ButtonLink href="/business" variant="secondary">
+                Business
+              </ButtonLink>
+            </>
+          }
+        />
+      )}
       <Section tone="surface" className="vsgh-reveal">
         <Container wide className="space-y-8">
           <div className="max-w-3xl space-y-4">
@@ -135,6 +140,47 @@ export async function ContactPageView({
           </div>
         </Container>
       </Section>
+      <Section className="vsgh-reveal">
+        <Container wide className="space-y-8">
+          <Badge>Enquiry classes</Badge>
+          <Heading as="h2" variant="h2">
+            Enquiry topics
+          </Heading>
+          <ul className="divide-y divide-border border-y border-border">
+            {categories.map((item, index) => (
+              <li
+                key={item.id}
+                className="grid gap-4 py-7 md:grid-cols-[4rem_minmax(0,16rem)_minmax(0,1fr)] md:items-baseline"
+              >
+                <p className="font-mono text-[length:var(--vsgh-text-meta)] text-[#9fb7cf]">
+                  /{String(index + 1).padStart(2, "0")}
+                </p>
+                <Heading as="h3" variant="h3">
+                  {item.title}
+                </Heading>
+                <Text size="small" className="text-muted">
+                  {item.body}
+                </Text>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </Section>
+      {!postal && (
+        <Section className="vsgh-reveal">
+          <Container wide>
+            {paths.includes("/privacy") && (
+              <Link href="/privacy">How we handle your enquiry</Link>
+            )}
+            {process.env.VERCEL_ENV === "preview" && (
+              <p role="note">
+                Preview enquiry form. Use fictitious details for testing.
+              </p>
+            )}
+            <ContactEnquiryForm />
+          </Container>
+        </Section>
+      )}
       <Section className="vsgh-reveal">
         <Container wide className="space-y-6">
           <h2 className="font-mono text-[length:var(--vsgh-text-label)] font-normal uppercase tracking-[var(--vsgh-tracking-label)] text-muted">
