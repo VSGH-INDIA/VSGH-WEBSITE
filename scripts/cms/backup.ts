@@ -35,7 +35,7 @@ async function run() {
   const [mode, file] = process.argv.slice(2);
   if (!file || !["backup", "restore", "verify"].includes(mode ?? ""))
     throw Error("Specify backup|restore|verify and a protected file");
-  if (mode === "backup" || mode === "verify") {
+  if (mode === "backup") {
     const snapshot: Snapshot = {};
     const schema = await transaction(async (c) => {
       await c.query(
@@ -62,13 +62,10 @@ async function run() {
       ).rows;
     });
     const digest = checksum({ schema, snapshot });
-    if (mode === "backup")
-      await writeFile(file, JSON.stringify({ schema, snapshot, digest }), {
-        flag: "wx",
-        mode: 0o600,
-      });
-    else if (JSON.parse(await readFile(file, "utf8")).digest !== digest)
-      throw Error("Restored data differs");
+    await writeFile(file, JSON.stringify({ schema, snapshot, digest }), {
+      flag: "wx",
+      mode: 0o600,
+    });
     console.log(mode, tables.length, "tables", digest);
     return;
   }
@@ -78,6 +75,10 @@ async function run() {
   if (checksum({ schema, snapshot }) !== digest)
     throw Error("Backup integrity failure");
   await transaction(async (c) => {
+    if (mode === "verify")
+      await c.query(
+        "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY",
+      );
     if (
       JSON.stringify(
         (await c.query("SELECT name,hash FROM schema_migrations ORDER BY name"))
@@ -85,6 +86,47 @@ async function run() {
       ) !== JSON.stringify(schema)
     )
       throw Error("Migration version mismatch");
+    if (mode === "verify") {
+      // Compare typed rows inside PostgreSQL. Session timezone and database
+      // collation can change JSON timestamp strings and row order across hosts.
+      const inventory = (
+        await c.query(
+          "SELECT tablename FROM pg_tables WHERE schemaname=current_schema() AND tablename<>'schema_migrations'",
+        )
+      ).rows.map((r) => r.tablename);
+      if (
+        JSON.stringify([...tables].sort()) !==
+          JSON.stringify(inventory.sort()) ||
+        JSON.stringify(Object.keys(snapshot).sort()) !==
+          JSON.stringify(inventory)
+      )
+        throw Error("Unexpected schema inventory");
+      for (const table of tables) {
+        const {
+          rows: [result],
+        } = await c.query(
+          `
+          WITH original AS (
+            SELECT sha256(convert_to(to_jsonb(t)::text,'UTF8')) AS hash
+              FROM jsonb_populate_recordset(NULL::${table}, $1::jsonb) t
+          ), restored AS (
+            SELECT sha256(convert_to(to_jsonb(t)::text,'UTF8')) AS hash FROM ${table} t
+          )
+          SELECT (SELECT count(*) FROM restored) AS total,
+            NOT EXISTS (
+              (SELECT hash FROM original EXCEPT ALL SELECT hash FROM restored)
+              UNION ALL
+              (SELECT hash FROM restored EXCEPT ALL SELECT hash FROM original)
+            ) AS matches`,
+          [JSON.stringify(snapshot[table])],
+        );
+        if (!result.matches)
+          throw Error(
+            "Restored table differs: " + table + " (" + result.total + " rows)",
+          );
+      }
+      return;
+    }
     for (const t of tables) {
       await c.query("LOCK TABLE " + t + " IN ACCESS EXCLUSIVE MODE");
       if ((await c.query("SELECT 1 FROM " + t + " LIMIT 1")).rowCount)
@@ -119,6 +161,11 @@ async function run() {
         [t],
       );
   });
-  console.log("Restored", tables.length, "tables");
+  console.log(
+    mode === "verify" ? "Verified" : "Restored",
+    tables.length,
+    "tables",
+    digest,
+  );
 }
 run().finally(() => database().end());

@@ -79,9 +79,9 @@ export default async function Admin({
         <p>VSGH India Pvt Ltd</p>
         <h1>Staff sign-in</h1>
         {authSettings() ? (
-          <a href="/api/auth/signin?callbackUrl=%2Fadmin">
+          <Link prefetch={false} href="/api/auth/signin?callbackUrl=%2Fadmin">
             Continue with company sign-in
-          </a>
+          </Link>
         ) : (
           <p>Company sign-in is unavailable. Contact the site administrator.</p>
         )}
@@ -793,7 +793,9 @@ export default async function Admin({
               {label}
             </Link>
           ))}
-        <a href="/api/auth/signout">Sign out</a>
+        <Link prefetch={false} href="/api/auth/signout">
+          Sign out
+        </Link>
       </nav>
       <div>{body}</div>
     </main>

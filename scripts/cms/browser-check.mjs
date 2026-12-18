@@ -6,7 +6,13 @@ if (!["localhost", "127.0.0.1"].includes(new URL(origin).hostname))
   throw Error("Run the fixture crawl against localhost");
 const evidence = "docs/qa/v2-evidence",
   browser = await chromium.launch();
-const result = { routes: [], viewports: [], externalRequests: [] };
+const result = {
+  routes: [],
+  viewports: [],
+  externalRequests: [],
+  links: [],
+  responsivePages: [],
+};
 try {
   const page = await browser.newPage(),
     hosts = new Set();
@@ -23,6 +29,7 @@ try {
     await fs.readFile(evidence + "/production-baseline.json", "utf8"),
   );
   for (const r of baseline) assert(paths.includes(r.path), r.path);
+  const destinations = new Set();
   for (const path of paths) {
     const response = await page.goto(origin + path);
     const canonical = await page
@@ -33,6 +40,46 @@ try {
     assert.equal(new URL(canonical).pathname, path);
     assert.equal(await page.locator("main h1").count(), 1, path);
     result.routes.push({ path, status: response.status(), canonical });
+    for (const href of await page
+      .locator("a[href]")
+      .evaluateAll((links) => links.map((a) => a.href))) {
+      const u = new URL(href, origin);
+      if (u.origin === origin) destinations.add(u.pathname);
+    }
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth > innerWidth,
+        ),
+        false,
+        path + " overflow at " + width,
+      );
+      if (process.env.VSGH_SCREENSHOT_DIRECTORY) {
+        await fs.mkdir(process.env.VSGH_SCREENSHOT_DIRECTORY, {
+          recursive: true,
+        });
+        await page.screenshot({
+          path:
+            process.env.VSGH_SCREENSHOT_DIRECTORY +
+            "/" +
+            (path.replaceAll("/", "_") || "root") +
+            "-" +
+            width +
+            ".jpg",
+          quality: 55,
+        });
+      }
+      result.responsivePages.push({ path, width });
+    }
+  }
+  for (const path of [...destinations].sort()) {
+    const response = await page.request.get(origin + path);
+    assert(
+      response.ok(),
+      "Broken internal link " + path + " (" + response.status() + ")",
+    );
+    result.links.push({ path, status: response.status() });
   }
   for (const [width, height] of [
     [360, 800],
