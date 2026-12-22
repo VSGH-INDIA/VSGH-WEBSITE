@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const origin = process.env.PLAYWRIGHT_TEST_BASE_URL ?? "http://127.0.0.1:4186";
 if (!["localhost", "127.0.0.1"].includes(new URL(origin).hostname))
   throw Error("Run the fixture crawl against localhost");
-const evidence = "docs/qa/v2-evidence",
+const evidence = process.env.VSGH_EVIDENCE ?? "docs/qa/v2-evidence",
   browser = await chromium.launch();
 const result = {
   routes: [],
@@ -26,7 +26,7 @@ try {
     (m) => new URL(m[1]).pathname,
   );
   const baseline = JSON.parse(
-    await fs.readFile(evidence + "/production-baseline.json", "utf8"),
+    await fs.readFile("docs/qa/v2-evidence/production-baseline.json", "utf8"),
   );
   for (const r of baseline) assert(paths.includes(r.path), r.path);
   const destinations = new Set();
@@ -140,6 +140,31 @@ try {
       type,
     );
   }
+  const samples = [];
+  for (const width of [390, 1440])
+    for (let i = 0; i < 3; i++) {
+      const fresh = await browser.newPage({
+        viewport: { width, height: 900 },
+        reducedMotion: "reduce",
+      });
+      await fresh.addInitScript(() => {
+        window.sample = { lcp: 0, cls: 0 };
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries())
+            window.sample.lcp = Math.round(e.startTime);
+        }).observe({ type: "largest-contentful-paint", buffered: true });
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries())
+            if (!e.hadRecentInput) window.sample.cls += e.value;
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      await fresh.goto(origin + "/");
+      await fresh.waitForTimeout(750);
+      const sample = await fresh.evaluate(() => window.sample);
+      samples.push({ width, ...sample });
+      await fresh.close();
+    }
+  console.log("Cold loopback Chromium LCP ms and CLS", JSON.stringify(samples));
   result.externalRequests = [...hosts];
   assert(!result.externalRequests.some((h) => h.includes("sanity")));
   await fs.writeFile(

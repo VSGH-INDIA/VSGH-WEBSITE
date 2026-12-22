@@ -15,8 +15,8 @@ export async function preview(form: FormData) {
   const {
     rows: [r],
   } = await database().query(
-    "INSERT INTO previews(session_id,document_id,version) SELECT $1,id,draft FROM documents WHERE path=$2 RETURNING id",
-    [user.session, String(form.get("path"))],
+    "INSERT INTO previews(session_id,document_id,version) SELECT $1,id,coalesce($3::integer,draft) FROM documents WHERE path=$2 RETURNING id",
+    [user.session, String(form.get("path")), form.get("version") || null],
   );
   if (!r) throw Error("Unknown page");
   redirect("/admin/preview?id=" + r.id);

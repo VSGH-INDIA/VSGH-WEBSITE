@@ -1,3 +1,4 @@
+import { requireWriteTarget } from "./target";
 import { createHash } from "node:crypto";
 import { database, transaction } from "../../src/db/connect";
 import { networkEntries } from "../../src/content/network";
@@ -6,6 +7,7 @@ import { legacySeeds } from "../../src/cms/legacy";
 const apply = process.argv.includes("--apply"),
   fixture = process.argv.includes("--local-fixture");
 async function seed() {
+  if (apply) requireWriteTarget("seed");
   networkEntries.forEach(validateEntry);
   if (!apply) {
     console.log(

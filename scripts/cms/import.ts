@@ -1,3 +1,4 @@
+import { requireWriteTarget } from "./target";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
@@ -7,6 +8,7 @@ const file = process.argv[2],
   apply = process.argv.includes("--apply");
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 async function run() {
+  if (apply) requireWriteTarget("import");
   if (!file || file.startsWith("-"))
     throw Error("Specify the protected Sanity export .tar.gz");
   const rows = execFileSync("python3", ["scripts/cms/read-export.py", file], {

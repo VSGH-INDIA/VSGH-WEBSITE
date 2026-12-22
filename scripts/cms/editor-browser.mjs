@@ -129,6 +129,7 @@ import assert from "node:assert/strict";
     }
     const pub = contexts.publisher;
     await pub.goto(path);
+    await pub.getByLabel("Confirm public change").check();
     await pub.getByRole("button", { name: "Publish", exact: true }).click();
     await pub.waitForFunction(() =>
       document.body.innerText.includes("· PUBLISHED ·"),
@@ -139,10 +140,13 @@ import assert from "node:assert/strict";
       original + " · editorial check",
     );
     await pub.screenshot({
-      path: "docs/qa/v2-evidence/cms-published.jpg",
+      path:
+        (process.env.VSGH_EVIDENCE ?? "docs/qa/v2-evidence") +
+        "/cms-published.jpg",
       quality: 80,
     });
-    await pub.getByLabel("Prior revision").fill(baseline);
+    await pub.getByLabel("Prior revision").selectOption(baseline);
+    await pub.getByLabel("Confirm public change").check();
     await pub.getByRole("button", { name: "Rollback", exact: true }).click();
     await pub.waitForFunction(
       (n) => document.body.innerText.includes("Published " + n),

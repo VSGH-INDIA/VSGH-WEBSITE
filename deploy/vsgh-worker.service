@@ -1,0 +1,21 @@
+[Unit]
+Description=VSGH transactional email dispatcher
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=vsgh-worker
+Group=vsgh-worker
+WorkingDirectory=/srv/vsgh/current
+EnvironmentFile=/etc/vsgh/worker.env
+ExecStart=/usr/bin/node --import tsx scripts/cms/dispatch.ts --watch
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

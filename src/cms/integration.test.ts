@@ -3,7 +3,10 @@ import { randomUUID } from "node:crypto";
 import { database } from "../db/connect";
 import { edit } from "./editorial";
 import { networkHome } from "../content/network";
-import { receive, dispatch } from "./enquiries";
+import { work } from "./work";
+import type { Actor } from "./access";
+import { transaction } from "../db/connect";
+import { receive, dispatch, recordDelivery } from "./enquiries";
 import { portfolio, portalChange } from "./portal";
 import { contactEnquirySchema } from "../lib/contact-validation";
 const url = process.env.VSGH_TEST_DATABASE_URL;
@@ -176,14 +179,14 @@ describe.skipIf(!url)("isolated PostgreSQL acceptance", () => {
     const result = await Promise.all([
       dispatch(async () => {
         calls++;
-        return { ok: true };
+        return { ok: true, id: randomUUID() };
       }),
       dispatch(async () => {
         calls++;
-        return { ok: true };
+        return { ok: true, id: randomUUID() };
       }),
     ]);
-    expect(result.sort()).toEqual(["DELIVERED", "EMPTY"]);
+    expect(result.sort()).toEqual(["EMPTY", "PROVIDER_ACCEPTED"]);
     expect(calls).toBe(1);
   });
   it("PORTAL-01/02 restricts ticket and maintenance operations to membership", async () => {
@@ -210,6 +213,14 @@ describe.skipIf(!url)("isolated PostgreSQL acceptance", () => {
     });
     await expect(portfolio(person, b)).rejects.toThrow("Access denied");
     const ticket = (await portfolio(person, a)).tickets[0]!.id;
+    expect(
+      (
+        await database().query(
+          "update outbox set state='CANCELLED' where event_kind='TICKET' and ticket_id=$1 and state='PENDING'",
+          [ticket],
+        )
+      ).rowCount,
+    ).toBe(1);
     await expect(
       portalChange(person, b, { action: "message", ticket, body: "Update" }),
     ).rejects.toThrow("Access denied");
@@ -236,6 +247,220 @@ describe.skipIf(!url)("isolated PostgreSQL acceptance", () => {
       note: "Fixture visit",
     });
     expect((await portfolio(person, a)).agreements[0]!.visits).toHaveLength(1);
+  });
+  it("AC02 AC04 disallows two different technical reviewers, rejection reuse and author review", async () => {
+    const path = testPath + "-review",
+      db = database();
+    const r = (
+      await db.query(
+        "insert into documents(kind,path) values('project',$1) returning id",
+        [path],
+      )
+    ).rows[0];
+    await db.query(
+      "insert into revisions(document_id,version,payload,hash,actor) values($1,1,$2,'uat',$3)",
+      [r.id, content, actor.id],
+    );
+    await db.query("update documents set draft=1 where id=$1", [r.id]);
+    await edit(actor, path, 1, "submit");
+    await edit({ id: "first", role: "technical" }, path, 1, "technical");
+    await expect(
+      edit({ id: "second", role: "technical" }, path, 1, "technical"),
+    ).rejects.toThrow("independent");
+    await edit({ id: "reject", role: "business" }, path, 1, "reject");
+    await expect(
+      edit({ id: "release", role: "publisher" }, path, 1, "publish"),
+    ).rejects.toThrow("Both reviews");
+    await edit(actor, path, 1, "save", content);
+    await expect(edit(actor, path, 1, "submit")).rejects.toThrow(
+      "Revision changed",
+    );
+  });
+  it("AC05 AC06 records early and repeated provider events, preserves final states and holds ambiguous jobs", async () => {
+    const db = database(),
+      provider = randomUUID(),
+      event = randomUUID();
+    const data = contactEnquirySchema.parse({
+      name: "VSGH UAT",
+      organization: "UAT",
+      email: "visitor@example.invalid",
+      enquiryType: "network-rfq",
+      message: "UAT request for office wiring",
+      consent: true,
+      formStartedAt: Date.now() - 5000,
+    });
+    const id = await receive(data);
+    await dispatch(async () => {
+      await recordDelivery(event, provider, "email.delivered", new Date());
+      return { ok: true, id: provider };
+    });
+    await recordDelivery(event, provider, "email.delivered", new Date());
+    await recordDelivery(
+      randomUUID(),
+      provider,
+      "email.delivery_delayed",
+      new Date(),
+    );
+    expect(
+      (await db.query("select state from outbox where enquiry_id=$1", [id]))
+        .rows[0].state,
+    ).toBe("DELIVERED_TO_MAIL_SERVER");
+    expect(
+      (await db.query("select 1 from mail_events where event_id=$1", [event]))
+        .rowCount,
+    ).toBe(1);
+    await recordDelivery(randomUUID(), provider, "email.bounced", new Date());
+    await recordDelivery(randomUUID(), provider, "email.delivered", new Date());
+    expect(
+      (await db.query("select state from outbox where enquiry_id=$1", [id]))
+        .rows[0].state,
+    ).toBe("BOUNCED");
+    const next = await receive(data);
+    await db.query(
+      "update outbox set first_attempt=now()-interval '24 hours',state='SENDING',attempts=3 where enquiry_id=$1",
+      [next],
+    );
+    expect(
+      await dispatch(async () => {
+        throw Error("must not send");
+      }),
+    ).toBe("RECONCILE");
+    await db.query(
+      "delete from suppressions where address_hash=(select recipient_hash from outbox where enquiry_id=$1)",
+      [id],
+    );
+  });
+  it("AC07 AC08 locks ownership, protects conversion, denies cross-scope writes and hides internal messages", async () => {
+    const db = database(),
+      issuer = process.env.OIDC_ISSUER ?? "https://local.invalid";
+    const prior = process.env.OIDC_ISSUER;
+    process.env.OIDC_ISSUER = issuer;
+    try {
+      const [owner, employee, other] = (
+        await db.query(
+          "insert into staff(issuer,subject,role,verified_at) select $1,gen_random_uuid()::text,u,now() from unnest(array['administrator','operator','operator']) u returning id",
+          [issuer],
+        )
+      ).rows;
+      const admin = {
+        id: randomUUID(),
+        employee: owner.id,
+        role: "administrator" as const,
+      };
+      const id = await receive(
+        contactEnquirySchema.parse({
+          name: "VSGH UAT",
+          organization: "UAT",
+          email: "contact@example.invalid",
+          enquiryType: "network-site-survey",
+          message: "Site survey for new office",
+          consent: true,
+          formStartedAt: Date.now(),
+        }),
+      );
+      const apply = (props: Record<string, string>, a: Actor = admin) =>
+        transaction((c) => {
+          const f = new FormData();
+          for (const [k, v] of Object.entries(props)) f.set(k, v);
+          return work(c, a, f);
+        });
+      const assignment = {
+        id,
+        action: "lead",
+        employee: employee.id,
+        status: "ASSIGNED",
+        note: "Assign UAT",
+        version: "1",
+      };
+      const results = await Promise.allSettled([
+        apply(assignment),
+        apply(assignment),
+      ]);
+      expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+      await apply({
+        ...assignment,
+        employee: other.id,
+        version: "2",
+        status: "QUALIFIED",
+      });
+      await expect(
+        apply(
+          { ...assignment, version: "3" },
+          { id: randomUUID(), role: "operator", employee: employee.id },
+        ),
+      ).rejects.toThrow("Access denied");
+      const tenant = (
+        await db.query(
+          "insert into tenants(name) values('VSGH UAT') returning id",
+        )
+      ).rows[0].id;
+      const convert = {
+        action: "convert",
+        id,
+        employee: other.id,
+        tenant,
+        title: "Office survey",
+        scope: "Approved scope",
+      };
+      await apply(convert);
+      await expect(apply(convert)).rejects.toThrow("already exists");
+      expect(
+        (
+          await db.query(
+            "select 1 from outbox where enquiry_id=$1 and event_kind='INTAKE'",
+            [id],
+          )
+        ).rowCount,
+      ).toBe(1);
+      await apply({
+        action: "open-ticket",
+        tenant,
+        title: "New request",
+        employee: other.id,
+      });
+      const t = (
+        await db.query("select id from tickets where tenant_id=$1", [tenant])
+      ).rows[0].id;
+      const who = { id: randomUUID(), issuer, subject: randomUUID() };
+      await db.query(
+        "insert into memberships(issuer,subject,tenant_id) values($1,$2,$3)",
+        [issuer, who.subject, tenant],
+      );
+      const ticket = {
+        id: t,
+        action: "ticket",
+        version: "1",
+        employee: other.id,
+        priority: "HIGH",
+        status: "IN_PROGRESS",
+        note: "staff only",
+        audience: "internal",
+      };
+      await apply(ticket);
+      expect((await portfolio(who, tenant)).messages).toHaveLength(0);
+      await apply({
+        ...ticket,
+        version: "2",
+        status: "RESOLVED",
+        note: "Completed",
+        audience: "public",
+        confirm: "on",
+      });
+      await apply({ ...ticket, version: "3", status: "CLOSED" });
+      await apply({ ...ticket, version: "4", status: "OPEN" });
+      expect(
+        (await portfolio(who, tenant)).messages.map((r) => r.body),
+      ).toEqual(["Completed"]);
+      await db.query("delete from memberships where tenant_id=$1", [tenant]);
+      await expect(portfolio(who, tenant)).rejects.toThrow("Access denied");
+      await db.query(
+        "update outbox set state='CANCELLED' where enquiry_id=$1 or ticket_id=$2",
+        [id, t],
+      );
+    } finally {
+      if (prior) process.env.OIDC_ISSUER = prior;
+      else delete process.env.OIDC_ISSUER;
+    }
   });
   afterAll(async () => {
     if (url) await database().end();

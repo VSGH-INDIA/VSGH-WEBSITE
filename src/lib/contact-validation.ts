@@ -8,6 +8,11 @@ const PARTNER_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const contactEnquirySchema = z
   .object({
+    sourcePath: z
+      .string()
+      .regex(/^\/(?:it-solutions|industries)\/[a-z0-9-]+$/)
+      .max(150)
+      .optional(),
     requestKey: z.string().uuid().optional(),
     project: z
       .strictObject({

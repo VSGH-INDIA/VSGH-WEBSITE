@@ -1,5 +1,11 @@
+import { requireWriteTarget } from "./target";
 import { readFile, writeFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
+import {
+  createHash,
+  randomBytes,
+  createCipheriv,
+  createDecipheriv,
+} from "node:crypto";
 import { database, transaction } from "../../src/db/connect";
 const tables = [
   "users",
@@ -15,7 +21,7 @@ const tables = [
   "media",
   "enquiries",
   "enquiry_events",
-  "outbox",
+
   "migration_records",
   "tenants",
   "memberships",
@@ -27,14 +33,27 @@ const tables = [
   "rate_windows",
   "redirects",
   "route_aliases",
+  "invitations",
+  "handovers",
+  "outbox",
+  "mail_events",
+  "suppressions",
+  "operations",
+  "dependencies",
+  "publication_checks",
+  "media_sizes",
 ] as const;
 type Snapshot = Record<string, Record<string, unknown>[]>;
 const checksum = (r: unknown) =>
   createHash("sha256").update(JSON.stringify(r)).digest("hex");
 async function run() {
   const [mode, file] = process.argv.slice(2);
+  if (mode === "restore") requireWriteTarget("restore");
   if (!file || !["backup", "restore", "verify"].includes(mode ?? ""))
     throw Error("Specify backup|restore|verify and a protected file");
+  if (!/^[0-9a-f]{64}$/i.test(process.env.BACKUP_KEY ?? ""))
+    throw Error("Provide a separate 32-byte backup key in hexadecimal.");
+  const key = Buffer.from(process.env.BACKUP_KEY!, "hex");
   if (mode === "backup") {
     const snapshot: Snapshot = {};
     const schema = await transaction(async (c) => {
@@ -62,15 +81,27 @@ async function run() {
       ).rows;
     });
     const digest = checksum({ schema, snapshot });
-    await writeFile(file, JSON.stringify({ schema, snapshot, digest }), {
+    const nonce = randomBytes(12),
+      cipher = createCipheriv("aes-256-gcm", key, nonce);
+    const sealed = Buffer.concat([
+      cipher.update(JSON.stringify({ schema, snapshot, digest })),
+      cipher.final(),
+    ]);
+    await writeFile(file, Buffer.concat([nonce, cipher.getAuthTag(), sealed]), {
       flag: "wx",
       mode: 0o600,
     });
     console.log(mode, tables.length, "tables", digest);
     return;
   }
+  const raw = await readFile(file),
+    decipher = createDecipheriv("aes-256-gcm", key, raw.subarray(0, 12));
+  decipher.setAuthTag(raw.subarray(12, 28));
   const { schema, snapshot, digest } = JSON.parse(
-    await readFile(file, "utf8"),
+    Buffer.concat([
+      decipher.update(raw.subarray(28)),
+      decipher.final(),
+    ]).toString("utf8"),
   ) as { schema: unknown; snapshot: Snapshot; digest: string };
   if (checksum({ schema, snapshot }) !== digest)
     throw Error("Backup integrity failure");
@@ -87,6 +118,16 @@ async function run() {
     )
       throw Error("Migration version mismatch");
     if (mode === "verify") {
+      snapshot.sessions = [];
+      snapshot.previews = [];
+      snapshot.verification_token = [];
+      snapshot.operations = snapshot.operations!.filter(
+        (r) => r.key !== "isolation",
+      );
+      const isolation = await c.query(
+        "select 1 from operations where key='isolation' and status='HOLD'",
+      );
+      if (!isolation.rowCount) throw Error("Restore must be isolated");
       // Compare typed rows inside PostgreSQL. Session timezone and database
       // collation can change JSON timestamp strings and row order across hosts.
       const inventory = (
@@ -110,7 +151,7 @@ async function run() {
             SELECT sha256(convert_to(to_jsonb(t)::text,'UTF8')) AS hash
               FROM jsonb_populate_recordset(NULL::${table}, $1::jsonb) t
           ), restored AS (
-            SELECT sha256(convert_to(to_jsonb(t)::text,'UTF8')) AS hash FROM ${table} t
+            SELECT sha256(convert_to(to_jsonb(t)::text,'UTF8')) AS hash FROM ${table} t ${table === "operations" ? "WHERE key<>'isolation'" : ""}
           )
           SELECT (SELECT count(*) FROM restored) AS total,
             NOT EXISTS (
@@ -154,6 +195,9 @@ async function run() {
         row.published,
         row.id,
       ]);
+    await c.query(
+      "delete from previews;delete from sessions;delete from verification_token;insert into operations(key,status) values('isolation','HOLD') on conflict(key) do update set status='HOLD',updated_at=now()",
+    );
     for (const t of ["audit_events", "enquiry_events"])
       await c.query(
         "SELECT setval(pg_get_serial_sequence($1,'id'),COALESCE(max(id),1),count(*)>0) FROM " +

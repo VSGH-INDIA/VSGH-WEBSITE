@@ -89,7 +89,13 @@ export default async function RootLayout({
         </a>
         {menu && <SiteHeader primary={menu.primary} paths={menu.paths} />}
         {children}
-        {menu && <SiteFooter links={menu.footer} />}
+        {menu && (
+          <SiteFooter
+            links={menu.footer}
+            heading={menu.footerHeading}
+            summary={menu.footerSummary}
+          />
+        )}
         {isVercelRuntime && !privatePage ? <Analytics /> : null}
         {isVercelRuntime && !privatePage ? <SpeedInsights /> : null}
       </body>

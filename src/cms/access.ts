@@ -1,4 +1,4 @@
-import { publicRelease } from "@/lib/public-release";
+import { configuration } from "@/lib/activation";
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { database } from "@/db/connect";
@@ -10,9 +10,9 @@ export type Role =
   | "publisher"
   | "operator"
   | "auditor";
-export type Actor = { id: string; role: Role };
+export type Actor = { id: string; role: Role; employee?: string };
 export function authSettings() {
-  if (publicRelease()) return null;
+  if (!configuration().identity) return null;
   const {
     AUTH_URL,
     AUTH_SECRET,
@@ -81,9 +81,11 @@ export function providerId(issuer: string) {
 export async function staff(): Promise<Actor | null> {
   const person = await identity();
   if (!person) return null;
-  const { rows } = await database().query<{ role: Role }>(
-    "SELECT role FROM staff WHERE issuer=$1 AND subject=$2 AND active",
+  const { rows } = await database().query<{ role: Role; id: string }>(
+    "SELECT id,role FROM staff WHERE issuer=$1 AND subject=$2 AND active",
     [authSettings()!.issuer, person.subject],
   );
-  return rows[0] ? { id: person.id, role: rows[0].role } : null;
+  return rows[0]
+    ? { id: person.id, role: rows[0].role, employee: rows[0].id }
+    : null;
 }

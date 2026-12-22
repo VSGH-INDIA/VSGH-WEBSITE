@@ -4,12 +4,66 @@ import type { ReactNode } from "react";
 import { changeContent, manage } from "@/cms/admin-actions";
 import { blockTypes, emptyBlock } from "@/cms/blocks";
 import type { Fields } from "@/cms/structured";
-export function AdminForm({ children }: { children: ReactNode }) {
+export function EmployeePicker({
+  people,
+  initial,
+  optional,
+}: {
+  people: { id: string; display_name: string; work_email: string }[];
+  initial?: string;
+  optional: boolean;
+}) {
+  const [filter, search] = useState("");
+  const [chosen, choose] = useState(initial ?? "");
+  return (
+    <>
+      <label>
+        Find employee
+        <input
+          type="search"
+          value={filter}
+          onChange={(e) => search(e.target.value)}
+        />
+      </label>
+      <label>
+        Responsible employee
+        <select
+          name="employee"
+          value={chosen}
+          required={!optional}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">Unassigned</option>
+          {people
+            .filter(
+              (p) =>
+                p.id === chosen ||
+                (p.display_name + " " + p.work_email)
+                  .toLowerCase()
+                  .includes(filter.trim().toLowerCase()),
+            )
+            .map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.display_name} · {s.work_email}
+              </option>
+            ))}
+        </select>
+      </label>
+    </>
+  );
+}
+export function AdminForm({
+  children,
+  label = "Save",
+}: {
+  children: ReactNode;
+  label?: string;
+}) {
   const [message, action, pending] = useActionState(manage, "");
   return (
     <form action={action}>
       {children}
-      <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+      <button disabled={pending}>{pending ? "Saving…" : label}</button>
       <output aria-live="polite">{message}</output>
     </form>
   );
@@ -27,6 +81,7 @@ function Field({
   onChange: (v: Fields) => void;
   choices: Record<string, string[]>;
 }) {
+  const [filter, setFilter] = useState("");
   const [newBlock, setNewBlock] =
     useState<(typeof blockTypes)[number]>("paragraph");
   if (Array.isArray(value))
@@ -124,21 +179,101 @@ function Field({
       </label>
     );
   if (name === "type") return <p>Block type · {String(value)}</p>;
+  if (
+    name === "canonicalPath" &&
+    typeof value === "string" &&
+    value.includes("/")
+  ) {
+    const base = value.slice(0, value.lastIndexOf("/") + 1);
+    return (
+      <label>
+        Page slug{" "}
+        <small>
+          {base} · Lowercase words separated by hyphens. Earlier addresses
+          redirect on publication.
+        </small>
+        <input
+          type="text"
+          aria-label="Page slug"
+          value={value.slice(base.length)}
+          pattern="[a-z0-9]+(-[a-z0-9]+)*"
+          onChange={(e) => onChange(base + e.target.value.replaceAll("/", ""))}
+        />
+      </label>
+    );
+  }
+  if (name === "expiresOn")
+    return (
+      <label>
+        Expires On
+        <input
+          aria-label="Expires On"
+          type="date"
+          value={String(value ?? "")}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </label>
+    );
+  if (name === "focusX" || name === "focusY")
+    return (
+      <label>
+        {label(name)} (%)
+        <input
+          type="number"
+          min={0}
+          max={100}
+          value={Number(value)}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+      </label>
+    );
   const options = choices[name] ?? choices[name.replace(/ \d+$/, "")];
   if (options)
     return (
-      <label>
-        {label(name)}
-        <select
-          aria-label={label(name)}
-          value={String(value ?? "")}
-          onChange={(e) => onChange(e.target.value)}
-        >
-          {[...new Set([String(value ?? ""), ...options])].map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
-      </label>
+      <div>
+        {name === "image" && (
+          <>
+            <strong>Replace image here</strong>
+            <p>
+              Only this use changes. Choose an approved image or upload a
+              replacement in Media.
+            </p>
+          </>
+        )}
+        {options.length > 5 && (
+          <label>
+            Filter {label(name)} choices
+            <input
+              type="search"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          </label>
+        )}
+        <label>
+          {label(name)}
+          <select
+            aria-label={label(name)}
+            value={String(value ?? "")}
+            onChange={(e) => onChange(e.target.value)}
+          >
+            {[
+              ...new Set([
+                String(value ?? ""),
+                ...options.filter((o) =>
+                  (choices["label:" + o]?.[0] ?? o)
+                    .toLowerCase()
+                    .includes(filter.toLowerCase()),
+                ),
+              ]),
+            ].map((o) => (
+              <option value={o} key={o}>
+                {choices["label:" + o]?.[0] ?? (o || "None")}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
     );
   return (
     <label>
@@ -218,7 +353,22 @@ export function Editor({
       {(allowed.includes("rollback") || allowed.includes("restore")) && (
         <label>
           Prior revision
-          <input name="target" type="number" min="1" max={version} />
+          <select name="target" defaultValue="">
+            <option value="">Choose a version below</option>
+            {choices.versions?.map((v) => (
+              <option value={v} key={v}>
+                Revision {v} {choices["version:" + v]?.[0]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {allowed.some((a) =>
+        ["publish", "archive", "unpublish", "rollback"].includes(a),
+      ) && (
+        <label>
+          <input name="confirmed" type="checkbox" />
+          Confirm public change
         </label>
       )}
       <div className="cms-actions">

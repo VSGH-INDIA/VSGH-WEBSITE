@@ -1,11 +1,17 @@
-import { dispatch } from "../../src/cms/enquiries";
-import { deliverContactEnquiry } from "../../src/lib/contact-enquiry";
+import { runWorker } from "../../src/cms/worker";
 import { database } from "../../src/db/connect";
 async function run() {
-  for (let i = 0; i < 25; i++) {
-    const result = await dispatch(deliverContactEnquiry);
-    console.log(result);
-    if (result === "EMPTY") break;
-  }
+  do {
+    try {
+      console.log("Processed", await runWorker());
+    } catch {
+      console.error(
+        "Worker unavailable. Check routing, database and credentials.",
+      );
+      if (!process.argv.includes("--watch")) process.exitCode = 1;
+    }
+    if (!process.argv.includes("--watch")) break;
+    await new Promise((resolve) => setTimeout(resolve, 30000));
+  } while (true);
 }
-run().finally(() => database().end());
+run().finally(() => process.env.DATABASE_URL && database().end());

@@ -99,12 +99,15 @@ html {
   isolation: isolate;
   background: #10263f;
 }
-.net-hero img {
+.net-hero img,
+.net-intro picture img {
+  pointer-events: none;
   object-fit: cover;
   object-position: 72% center;
   z-index: -2;
 }
-.net-hero:before {
+.net-hero:before,
+.net-intro:has(> picture):before {
   content: "";
   position: absolute;
   inset: 0;
@@ -247,7 +250,8 @@ html {
   margin-block: 2rem;
 }
 @media (max-width: 650px) {
-  .net-hero:before {
+  .net-hero:before,
+  .net-intro:has(> picture):before {
     background: linear-gradient(90deg, #071526f5, #081727c9 70%, #07152688);
   }
   .net-hero-inner {
@@ -259,7 +263,9 @@ html {
   .net-cards a {
     min-height: 0;
   }
-  .net-hero img {
+  .net-hero img,
+  .net-intro picture img {
+    pointer-events: none;
     object-position: 66% center;
   }
   .net-actions a {
@@ -486,4 +492,52 @@ html {
   max-width: 100%;
   height: 80vh;
   border: 1px solid currentColor;
+}
+.cms-shell > div,
+.cms-shell form,
+.cms-shell fieldset,
+.cms-shell article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cms-shell article {
+  padding: 1.25rem 0;
+  border-block-start: 1px solid #334358;
+  margin-block: 1rem;
+}
+.cms-shell .work-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.65rem;
+  margin-block: 1rem;
+}
+.cms-shell .work-links a,
+.cms-shell .internal-note {
+  padding: 1rem;
+  border: 1px solid #455f7d;
+  background: #10243a;
+  color: #f2f7ff;
+  border-radius: 0.35rem;
+  font-weight: 500;
+}
+.cms-shell .work-links a:hover {
+  background: #194574;
+  text-decoration: underline;
+}
+.cms-shell .internal-note {
+  border-left: 4px solid #f5c26d;
+}
+.cms-shell :focus-visible {
+  outline: 3px solid #8ec0ff;
+  outline-offset: 3px;
+}
+.cms-shell :is(select, textarea, input) {
+  max-width: 100%;
+  min-width: 0;
+}
+.cms-shell p a,
+.cms-shell article a,
+.cms-shell details a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
