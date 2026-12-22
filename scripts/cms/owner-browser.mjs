@@ -455,6 +455,45 @@ try {
   assert(!(await A.locator("body").innerText()).includes(company));
   await go(B, detail);
   assert((await B.locator("body").innerText()).includes(company));
+  const checkEmployeeMail = async (kind, reference, link) => {
+    const deadline = Date.now() + 12000;
+    let alerts = [];
+    do {
+      alerts = await sql(
+        "select id,state from outbox where event_kind=$1 and employee=$2 and coalesce(enquiry_id,ticket_id)=$3 order by created_at",
+        [kind, people["employee-b"], reference],
+      );
+      if (alerts.length && alerts.every((a) => a.state === "PROVIDER_ACCEPTED"))
+        break;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    } while (Date.now() < deadline);
+    assert(
+      alerts.length && alerts.every((a) => a.state === "PROVIDER_ACCEPTED"),
+      kind + " capture pending",
+    );
+    for (const alert of alerts) {
+      const message = JSON.parse(
+        readFileSync(
+          process.env.LOCAL_CAPTURE_DIRECTORY + "/" + alert.id + ".json",
+          "utf8",
+        ),
+      );
+      assert.deepEqual(message.to, ["capture@example.invalid"]);
+      assert(
+        message.subject.includes(reference) &&
+          message.text.includes(root + link),
+      );
+      assert.doesNotMatch(
+        JSON.stringify(message),
+        /Private UAT triage|Reassign to B|VSGH UAT handoff|customer@example.invalid/,
+      );
+    }
+    return alerts.length;
+  };
+  assert.equal(await checkEmployeeMail("ASSIGNMENT", refs[0], detail), 1);
+  console.log(
+    "PASS AC07 one reassignment alert for employee B without lead notes",
+  );
   await update("QUALIFIED", "employee-b", "Site review agreed");
   await go(admin, detail);
   await form(admin, "lead").scrollIntoViewIfNeeded();
@@ -573,6 +612,8 @@ try {
   };
   await respond("IN_PROGRESS", "Private UAT triage", true);
   await respond("RESOLVED", "VSGH UAT issue resolved", false);
+  await checkEmployeeMail("TICKET", ticket, "/admin/support?id=" + ticket);
+  console.log("PASS AC08 ticket notifications exclude private triage");
   await view(admin, "ticket");
   await client.reload();
   await client

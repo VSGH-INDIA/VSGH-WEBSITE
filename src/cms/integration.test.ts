@@ -330,6 +330,76 @@ describe.skipIf(!url)("isolated PostgreSQL acceptance", () => {
       [id],
     );
   });
+  it("AC06 recovers a timed-out provider attempt with the same key and one eventual receipt", async () => {
+    const db = database();
+    const ref = await receive(
+      contactEnquirySchema.parse({
+        name: "VSGH UAT",
+        organization: "UAT",
+        email: "timeout@example.invalid",
+        enquiryType: "network-rfq",
+        message: "Office cabling quotation test",
+        consent: true,
+        formStartedAt: Date.now() - 5000,
+      }),
+    );
+    const provider = randomUUID();
+    const keys: string[] = [];
+    // The first call is accepted upstream but the HTTP response never arrives.
+    expect(
+      await dispatch(async (_, key) => {
+        keys.push(key);
+        await recordDelivery(
+          randomUUID(),
+          provider,
+          "email.delivered",
+          new Date(),
+        );
+        return new Promise<never>(() => {});
+      }),
+    ).toBe("PENDING");
+    const pending = await db.query(
+      "select id,attempts,provider_id,failure,next_attempt>now() as waiting from outbox where enquiry_id=$1",
+      [ref],
+    );
+    expect(pending.rows).toEqual([
+      {
+        id: keys[0],
+        attempts: 1,
+        provider_id: null,
+        failure: "Ambiguous provider response",
+        waiting: true,
+      },
+    ]);
+    await db.query("update outbox set next_attempt=now() where enquiry_id=$1", [
+      ref,
+    ]);
+    expect(
+      await dispatch(async (_, key) => {
+        keys.push(key);
+        return { ok: true, id: provider };
+      }),
+    ).toBe("PROVIDER_ACCEPTED");
+    expect(keys).toEqual([pending.rows[0].id, pending.rows[0].id]);
+    expect(
+      (
+        await db.query(
+          "select state,provider_id,attempts from outbox where enquiry_id=$1",
+          [ref],
+        )
+      ).rows,
+    ).toEqual([
+      { state: "DELIVERED_TO_MAIL_SERVER", provider_id: provider, attempts: 2 },
+    ]);
+    expect(
+      (
+        await db.query(
+          "select count(*)::int n from mail_events where provider_id=$1",
+          [provider],
+        )
+      ).rows[0].n,
+    ).toBe(1);
+  }, 20000);
   it("AC07 AC08 locks ownership, protects conversion, denies cross-scope writes and hides internal messages", async () => {
     const db = database(),
       issuer = process.env.OIDC_ISSUER ?? "https://local.invalid";
