@@ -1,5 +1,7 @@
 # Public website release, 18 December 2026
 
+> Historical 2.0 record. Keep the approved snapshot protected. Use the [2.1 release index](v2.1/README.md) for current activation, permissions, verification and recovery instructions.
+
 The approved public release uses the original corporate pages, nine enquiry-only services and six industry pages. The India and Europe addresses are the business correspondence channels. Staff access and online intake are closed.
 
 The sensitive server setting `VSGH_PUBLIC_RELEASE_20261218` selects this snapshot explicitly, even while database and sign-in configuration is staged. It contains the base64-encoded, normalized public partner profile and its approved WebP derivative. The server checks its SHA-256 digest. Keep the setting, the source export and all private migration data outside Git. An unavailable database never activates the snapshot.

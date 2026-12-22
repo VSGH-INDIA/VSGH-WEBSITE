@@ -1,5 +1,7 @@
 # Website and CMS architecture
 
+> Historical 2.0 record. Keep the approved snapshot protected. Use the [2.1 release index](../v2.1/README.md) for current activation, permissions, verification and recovery instructions.
+
 ```mermaid
 flowchart LR
   Visitor --> Public[Next.js public renderer]

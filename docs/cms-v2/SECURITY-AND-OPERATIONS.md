@@ -1,5 +1,7 @@
 # Security and operations
 
+> Historical 2.0 record. Keep the approved snapshot protected. Use the [2.1 release index](../v2.1/README.md) for current activation, permissions, verification and recovery instructions.
+
 Use separate development, preview and production databases, issuer clients, server secrets and mail destinations. Configure AUTH_URL as the external origin. With the exact OIDC_ISSUER string, the provider ID is vsgh- followed by the first 16 hexadecimal characters of its SHA-256 digest. Register the callback under /api/auth/callback/ followed by that ID. Enforce MFA at the IdP and verify that the signed ID token contains the mfa authentication method. Test sign-in, fresh-session checks, revocation and logout against the chosen issuer.
 
 For initial or emergency access use cms:access with the issuer, subject, role and --apply. Add --revoke to disable the mapping and invalidate sessions. Protect operator credentials separately. Rotate compromised issuer credentials, AUTH_SECRET, database credentials and delivery API keys at their respective providers. Invalidate affected sessions and verify signing and delivery again. Do not put server secrets into public variables or analytics.
