@@ -28,6 +28,26 @@ export default async function Portal({
   const principal = { ...user, issuer: authSettings()!.issuer },
     accounts = await memberships(principal);
   const tenant = (await searchParams).tenant ?? accounts[0]?.id;
+  if (!accounts.length)
+    return (
+      <main id="main" className="cms-login">
+        <section className="staff-card">
+          <h1>Customer portal</h1>
+          <p>
+            This account has no active customer membership. Sign out and use a
+            customer account to open a project or ticket.
+          </p>
+          <Link
+            href="/api/auth/signout?callbackUrl=%2Fportal"
+            prefetch={false}
+            className="staff-start"
+          >
+            Sign out
+          </Link>{" "}
+          <Link href="/admin">Return to staff dashboard</Link>
+        </section>
+      </main>
+    );
   if (!accounts.some((a) => a.id === tenant)) notFound();
   const p = await portfolio(principal, tenant);
   return (

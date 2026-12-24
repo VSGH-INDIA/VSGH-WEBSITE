@@ -34,7 +34,12 @@
     "verify:release": "tsx scripts/cms/release-check.ts",
     "verify:live": "node scripts/verify-hosted.mjs live",
     "verify:staging": "node scripts/verify-hosted.mjs staging",
-    "enquiries:worker": "tsx scripts/cms/dispatch.ts --watch"
+    "enquiries:worker": "tsx scripts/cms/dispatch.ts --watch",
+    "demo:start": "node scripts/demo/manage.mjs start",
+    "demo:stop": "node scripts/demo/manage.mjs stop",
+    "demo:status": "node scripts/demo/manage.mjs status",
+    "demo:open": "node scripts/demo/manage.mjs open",
+    "demo:check": "node scripts/demo/check.mjs"
   },
   "dependencies": {
     "@auth/core": "0.41.3",

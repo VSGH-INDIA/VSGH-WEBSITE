@@ -205,8 +205,12 @@ export async function Workspace({
           {cfg.mode} · Database connected · Intake{" "}
           {(await intakeReady()) ? "open" : "closed"} · Identity{" "}
           {cfg.identity ? "configured" : "missing"} · Mail{" "}
-          {cfg.mail ? "configured" : "disabled"} · Portal{" "}
-          {cfg.portal ? "on" : "off"}
+          {cfg.local && process.env.LOCAL_CAPTURE === "true"
+            ? "captured locally · external delivery off"
+            : cfg.mail
+              ? "configured"
+              : "disabled"}{" "}
+          · Portal {cfg.portal ? "on" : "off"}
         </p>
         {!health.rows.some((r) => r.key === "worker") && (
           <p>No worker heartbeat yet. Check the worker service.</p>
@@ -374,7 +378,16 @@ export async function Workspace({
       <>
         <h1>Enquiries</h1>
         {links}
+        {q.filter && Object.hasOwn(filters, q.filter) && (
+          <p>
+            Queue · {q.filter} ·{" "}
+            <Link href="/admin/enquiries">Show all enquiries</Link>
+          </p>
+        )}
         <form>
+          {q.filter && Object.hasOwn(filters, q.filter) && (
+            <input type="hidden" name="filter" value={q.filter} />
+          )}
           <Text
             label="Search name, company, email or reference"
             name="find"
@@ -723,6 +736,7 @@ export async function Workspace({
           name="status"
           label="Filter status"
           values={["", ...Object.keys(ticketStages)]}
+          value={q.status}
         />
         <button>Filter tickets</button>
       </form>

@@ -4,6 +4,8 @@
 
 ## Where to start
 
+- [Local Mac demonstration](LOCAL-DEMO.md) includes the private browser pairing procedure, role guide, full list of local interfaces and safe shutdown.
+
 - [Owner guide](OWNER-GUIDE.md) covers daily tasks, review authority, recovery and twelve illustrated acceptance steps.
 - [Release decision](RELEASE-DECISION.md) lists the outstanding decisions and who can authorize them.
 - [Acceptance](ACCEPTANCE.md) records tests, failures repaired, residual risks and how to reproduce the run. See [sanitized observations](local-proof.json) and the [local database route manifest](local-routes.json).

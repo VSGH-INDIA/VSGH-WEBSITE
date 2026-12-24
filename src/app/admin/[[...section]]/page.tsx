@@ -82,36 +82,62 @@ export default async function Admin({
     section = segments[0] ?? "dashboard",
     q = await searchParams;
   if (segments.length > 1) notFound();
+  const demo = configuration().local && process.env.VSGH_OWNER_DEMO === "1";
   if (section === "login")
     return (
       <main id="main" className="cms-login">
-        <p>VSGH India Pvt Ltd</p>
-        <h1>Staff sign-in</h1>
-        <p>
-          Use your named company account and complete multi-factor
-          authentication. If your session expired, sign in again. For recovery
-          or an access denial, ask a second administrator to check your
-          invitation and role.
-        </p>
-        {authSettings() ? (
-          <Link
-            prefetch={false}
-            href={
-              "/api/auth/signin?callbackUrl=" +
-              encodeURIComponent(
-                q.lead && /^[a-f0-9-]{36}$/.test(q.lead)
-                  ? "/admin/enquiries?id=" + q.lead
-                  : q.ticket && /^[a-f0-9-]{36}$/.test(q.ticket)
-                    ? "/admin/support?id=" + q.ticket
-                    : "/admin",
-              )
-            }
-          >
-            Continue with company sign-in
-          </Link>
-        ) : (
-          <p>Company sign-in is unavailable. Contact the site administrator.</p>
-        )}
+        <section className="staff-card">
+          <strong>
+            VSGH INDIA &nbsp; / &nbsp; {demo ? "LOCAL DEMO" : "STAFF"}
+          </strong>
+          <h1>Staff sign-in</h1>
+          {demo ? (
+            <p>
+              On the next screen choose <b>VSGH single sign-on</b>, then{" "}
+              <b>Leela Rao · Owner</b>. This Mac simulates MFA and captures
+              messages locally. Use fictional details only.
+            </p>
+          ) : (
+            <p>
+              Use your named company account and complete multi-factor
+              authentication. If your session expired, sign in again. For
+              recovery or an access denial, ask a second administrator to check
+              your invitation and role.
+            </p>
+          )}
+          {authSettings() ? (
+            <Link
+              prefetch={false}
+              className="staff-start"
+              href={
+                "/api/auth/signin?callbackUrl=" +
+                encodeURIComponent(
+                  q.lead && /^[a-f0-9-]{36}$/.test(q.lead)
+                    ? "/admin/enquiries?id=" + q.lead
+                    : q.ticket && /^[a-f0-9-]{36}$/.test(q.ticket)
+                      ? "/admin/support?id=" + q.ticket
+                      : "/admin",
+                )
+              }
+            >
+              Continue with company sign-in
+            </Link>
+          ) : (
+            <p>
+              Company sign-in is unavailable. Contact the site administrator.
+            </p>
+          )}
+          {demo && (
+            <p className="demo-tools">
+              <a href="/demo" target="_blank" rel="noopener">
+                12-step guide
+              </a>
+              <a href="/demo/inbox">Local inbox</a>
+              <a href="/portal">Customer portal</a>
+              <Link href="/">Public site</Link>
+            </p>
+          )}
+        </section>
       </main>
     );
   const actor = await staff();
@@ -367,7 +393,9 @@ export default async function Admin({
                       String(doc.payload[k])}
                 </p>
               ))}
-            <Link href={doc.path}>Check live page</Link>
+            {doc.path.startsWith("/") && (
+              <Link href={doc.path}>Check live page</Link>
+            )}
           </details>
         )}
         <Editor
@@ -578,11 +606,15 @@ export default async function Admin({
             </>
           )}
         </div>
-        {counts.map((r) => (
-          <p key={r.state}>
-            {r.state} · {r.count}
-          </p>
-        ))}
+        {editorial && (
+          <div className="cms-counts">
+            {counts.map((r) => (
+              <Link href={"/admin/content?state=" + r.state} key={r.state}>
+                {r.state.replaceAll("_", " ").toLowerCase()} · {r.count}
+              </Link>
+            ))}
+          </div>
+        )}
         {editorial && (
           <>
             <h2>Review and publishing</h2>
@@ -756,9 +788,18 @@ export default async function Admin({
   } else if (operations.includes(section)) {
     body = <Workspace page={section} a={actor} q={q} />;
   } else {
-    const kind = kinds[section] ?? "",
+    const kind = section === "divisions" ? "" : (kinds[section] ?? ""),
       term = (q.find ?? "").slice(0, 100),
-      offset = Math.max(0, Math.min(Number(q.page) || 0, 10000)) * 25;
+      offset =
+        Math.max(0, Math.min(Math.floor(Number(q.page) || 0), 10000)) * 25;
+    const scope =
+      section === "seo"
+        ? " AND d.path LIKE '/%' "
+        : section === "publishing" && !q.state
+          ? " AND d.state IN ('DRAFT','IN_REVIEW','CHANGES_REQUESTED','APPROVED') "
+          : section === "divisions"
+            ? " AND (d.path='/business' OR d.path LIKE '/business/%' OR d.kind='division') "
+            : "";
     const order =
       q.sort === "title"
         ? "title ASC NULLS LAST,d.path"
@@ -766,7 +807,9 @@ export default async function Admin({
           ? "d.updated_at ASC,d.path"
           : "d.updated_at DESC,d.path";
     const result = await db.query(
-      "SELECT d.path,d.kind,d.state,d.updated_at,r.payload->>'owner' owner,r.payload->>'title' title FROM documents d JOIN revisions r ON r.document_id=d.id AND r.version=d.draft WHERE ($1='' OR d.kind=$1) AND d.path ILIKE $2 AND ($3='' OR d.state=$3) ORDER BY " +
+      "SELECT d.path,d.kind,d.state,d.updated_at,r.payload->>'owner' owner,r.payload->>'title' title, r.payload->>'seoTitle' seo_title, r.payload->>'description' description FROM documents d JOIN revisions r ON r.document_id=d.id AND r.version=d.draft WHERE ($1='' OR d.kind=$1) AND concat_ws(' ',d.path,r.payload->>'title',r.payload->>'headline') ILIKE $2 AND ($3='' OR d.state=$3)" +
+        scope +
+        " ORDER BY " +
         order +
         " LIMIT 26 OFFSET $4",
       [kind, "%" + term + "%", q.state ?? "", offset],
@@ -774,6 +817,18 @@ export default async function Admin({
     body = (
       <>
         <h1>{sections[section]}</h1>
+        {section === "seo" && (
+          <p>
+            Open a page to review its search title and description. Pages
+            without an override use their default metadata.
+          </p>
+        )}
+        {section === "publishing" && (
+          <p>
+            Drafts and review decisions appear here. Choose a specific lifecycle
+            to see released or archived pages.
+          </p>
+        )}
         {section === "services" && permitted(actor, "save") && (
           <details id="new-service" open={q.create === "1"}>
             <summary>New service</summary>
@@ -840,10 +895,31 @@ export default async function Admin({
               </Link>{" "}
               · {r.state} · {r.updated_at.toISOString().slice(0, 10)}
               {r.owner && " · " + r.owner}
+              {section === "seo" && (
+                <p>
+                  {r.seo_title || "Default title"} ·{" "}
+                  {r.description || "Default description"}
+                </p>
+              )}
             </li>
           ))}
         </ul>
         {!result.rowCount && <p>No matching records.</p>}
+        {offset > 0 && (
+          <Link
+            href={
+              "?" +
+              new URLSearchParams({
+                sort: q.sort ?? "recent",
+                find: term,
+                state: q.state ?? "",
+                page: String(offset / 25 - 1),
+              })
+            }
+          >
+            Previous page
+          </Link>
+        )}
         {result.rows.length > 25 && (
           <Link
             href={
@@ -941,9 +1017,27 @@ export default async function Admin({
       </nav>
       <div>
         <p>
-          <Link href="/admin">Dashboard</Link> / {sections[section] ?? "Editor"}{" "}
-          · {configuration().mode}
+          {section === "dashboard" ? (
+            "VSGH India"
+          ) : (
+            <>
+              <Link href="/admin">Dashboard</Link> /{" "}
+              {sections[section] ?? "Editor"}
+            </>
+          )}
+          {" · "}
+          {demo ? "Local demo" : configuration().mode}
         </p>
+        {demo && (
+          <div className="demo-tools">
+            <a href="/demo">12-step guide</a>
+            {actor.role === "administrator" && (
+              <a href="/demo/inbox">Local inbox</a>
+            )}
+            <Link href="/">Public site</Link>
+            <a href="/portal">Customer portal</a>
+          </div>
+        )}
         {body}
       </div>
     </main>
