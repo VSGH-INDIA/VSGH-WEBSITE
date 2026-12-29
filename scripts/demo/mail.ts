@@ -11,6 +11,9 @@ async function run() {
       new URL(process.env.DATABASE_URL!).pathname === "/owner22_demo_v2",
   );
   await transaction(async (c) => {
+    await c.query(
+      "insert into outbox(event_kind,event_key,service_target,state,failure) values('TEST','demo-recovery-22','notifications','FAILED','Demo drill · simulated outage before submission. Verify no provider reference, then queue the checked event.') on conflict do nothing",
+    );
     if (
       (await c.query("select 1 from operations where key='demo-mail'")).rowCount
     )
