@@ -32,7 +32,7 @@ const grants: Record<Action, string[]> = {
   archive: ["publisher", "administrator"],
 };
 export const permitted = (actor: Actor, action: Action) =>
-  grants[action].includes(actor.role);
+  Boolean(actor.seat) || grants[action].includes(actor.role);
 export async function edit(
   actor: Actor,
   path: string,
@@ -105,9 +105,15 @@ export async function edit(
         "SELECT actor,role,approved FROM reviews WHERE document_id=$1 AND version=$2",
         [doc.id, version],
       );
+      const reviewRole =
+        action === "reject"
+          ? previous.rows[0]?.role === "technical"
+            ? "business"
+            : "technical"
+          : action;
       if (
         previous.rows.some(
-          (r) => r.actor === actor.id || r.role === actor.role || !r.approved,
+          (r) => r.actor === actor.id || r.role === reviewRole || !r.approved,
         )
       )
         throw Error("Two independent reviewers are required");
@@ -116,7 +122,7 @@ export async function edit(
         [
           doc.id,
           version,
-          actor.role,
+          reviewRole,
           actor.id,
           action !== "reject",
           note.slice(0, 1200),
@@ -132,7 +138,7 @@ export async function edit(
     } else {
       if (action === "publish" || action === "rollback") {
         const decisions = await c.query(
-          "select r.role,r.actor,r.approved,r.reviewer_staff,s.active,s.role current_role,s.issuer from reviews r left join staff s on s.id=r.reviewer_staff where document_id=$1 and version=$2",
+          "select r.role,r.actor,r.approved,r.reviewer_staff,s.active,s.role current_role,s.issuer,exists(select 1 from principals p join owner_seats o on o.principal=p.id where p.enabled and not o.suspended and p.issuer=s.issuer and p.subject=s.subject) as owner from reviews r left join staff s on s.id=r.reviewer_staff where document_id=$1 and version=$2",
           [doc.id, version],
         );
         if (action === "publish" || decisions.rowCount) {
@@ -146,7 +152,7 @@ export async function edit(
                   r.actor !== revision.actor &&
                   (!actor.employee ||
                     (r.active &&
-                      r.current_role === role &&
+                      (r.current_role === role || r.owner) &&
                       r.issuer === process.env.OIDC_ISSUER)),
               ),
             )

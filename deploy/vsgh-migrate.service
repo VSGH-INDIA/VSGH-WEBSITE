@@ -1,0 +1,15 @@
+[Unit]
+Description=VSGH additive migrations on a confirmed target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=vsgh-migrate
+WorkingDirectory=/srv/vsgh/candidate
+EnvironmentFile=/etc/vsgh/migrate.env
+ExecStart=/usr/bin/node --import tsx scripts/cms/migrate.ts
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+ProtectHome=true
+UMask=0077

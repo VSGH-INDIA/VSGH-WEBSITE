@@ -64,11 +64,16 @@ export function configuration() {
     e.RESEND_WEBHOOK_SECRET &&
     e.CRON_SECRET &&
     e.CRON_SECRET.length >= 32 &&
-    companyEmail(e.CONTACT_FROM_EMAIL) &&
+    (e.VSGH_WORKSPACES === "true"
+      ? e.TRANSACTIONAL_DOMAIN_VERIFIED === "true"
+      : companyEmail(e.CONTACT_FROM_EMAIL)) &&
     (production
-      ? address && address === e.CONTACT_TO_EMAIL
+      ? e.VSGH_WORKSPACES === "true"
+        ? address === "sales@vsghindia.com"
+        : address && address === e.CONTACT_TO_EMAIL
       : staging &&
-        e.STAGING_RECIPIENT === e.CONTACT_TO_EMAIL &&
+        (e.VSGH_WORKSPACES === "true" ||
+          e.STAGING_RECIPIENT === e.CONTACT_TO_EMAIL) &&
         e.STAGING_RECIPIENT &&
         /^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(e.STAGING_RECIPIENT) &&
         !companyEmail(e.STAGING_RECIPIENT))
@@ -104,6 +109,19 @@ export async function intakeReady() {
   if (!c.intake) return false;
   if (c.local) return true;
   try {
+    if (process.env.VSGH_WORKSPACES === "true") {
+      const readiness = await database().query(
+        `select
+    (select count(*)=3 from owner_seats o join principals p on p.id=o.principal join staff s using(issuer,subject) where s.active and s.role='administrator' and p.enabled and p.issuer=$1 and not o.suspended and p.last_login is not null) and
+    (select count(*)=2 from service_senders where active) and
+    (select count(*)=5 from mailboxes where id in ('sales','engineering','info','careers','nayak') and state='Active') and
+    not exists(select 1 from owner_seats s cross join mailboxes b left join delegations g on g.principal=s.principal and g.box=b.id where not coalesce(g.manage and g.send_as and g.verified_at>now()-interval '24 hours',false) or b.state<>'Active') and
+    exists(select 1 from operations where key='worker' and updated_at>now()-interval '3 minutes') and
+    not exists(select 1 from operations where key='isolation' and status='HOLD') as ready`,
+        [process.env.OIDC_ISSUER],
+      );
+      if (!readiness.rows[0].ready) return false;
+    }
     return (
       (
         await database().query(

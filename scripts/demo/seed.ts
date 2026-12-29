@@ -12,7 +12,7 @@ async function seed() {
       process.env.OIDC_ISSUER === issuer &&
       process.env.LOCAL_CAPTURE === "true" &&
       !process.env.RESEND_API_KEY &&
-      new URL(process.env.DATABASE_URL!).pathname === "/owner_demo_v2",
+      new URL(process.env.DATABASE_URL!).pathname === "/owner22_demo_v2",
   );
   const people: Record<string, string> = {};
   const leads = [

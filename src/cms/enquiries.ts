@@ -2,6 +2,7 @@ import { configuration } from "@/lib/activation";
 import { createHash, randomUUID } from "node:crypto";
 import type { ContactEnquiry } from "@/lib/contact-validation";
 import { database, transaction } from "@/db/connect";
+import { enabled, address as department, route } from "@/workspaces/registry";
 export class DuplicateConflict extends Error {}
 export async function receive(input: ContactEnquiry) {
   const { requestKey, website, turnstileToken, formStartedAt, ...details } =
@@ -65,6 +66,21 @@ export async function receive(input: ContactEnquiry) {
       "INSERT INTO outbox(enquiry_id,event_key) VALUES($1::uuid,'intake:'||$1::uuid::text)",
       [id],
     );
+    if (
+      enabled() &&
+      !/@(?:notify\.)?vsghindia\.com$/i.test(input.email) &&
+      !/^((no-?reply)|postmaster|mailer-daemon)@/i.test(input.email)
+    ) {
+      const cap = await c.query(
+        "INSERT INTO rate_windows(key,started,count) VALUES($1,now(),1) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN rate_windows.started<now()-interval '1 hour' THEN 1 ELSE rate_windows.count+1 END,started=CASE WHEN rate_windows.started<now()-interval '1 hour' THEN now() ELSE rate_windows.started END RETURNING count",
+        ["receipt-" + hashText(input.email.toLowerCase())],
+      );
+      if (cap.rows[0].count <= 5)
+        await c.query(
+          "insert into outbox(enquiry_id,event_kind,event_key) values($1,'RECEIPT',$2)",
+          [id, "receipt:" + id],
+        );
+    }
     await c.query(
       "INSERT INTO enquiry_events(enquiry_id,actor,action) VALUES($1,'public','RECEIVED')",
       [id],
@@ -86,6 +102,8 @@ import { companyEmail } from "@/lib/activation";
 export type Notification = {
   reference: string;
   kind: string;
+  workspace?: string;
+  footer?: string;
   title?: string;
   recipient: string;
 };
@@ -164,9 +182,9 @@ UPDATE outbox o SET state='SENDING',lease=$1,attempts=attempts+1,updated_at=now(
   if (!item) return "EMPTY";
   const r = (
     await db.query(
-      `select e.details,e.source_title,s.work_email,s.verified_at,s.active,s.issuer,s.role,
+      `select a.email,a.state invite_state,a.workspace,a.approved,e.details,e.source_title,s.work_email,s.verified_at,s.active,s.issuer,s.role,
 case when o.event_kind='TICKET' then t.owner_id=o.employee else e.employee=o.employee end current_owner
-from outbox o left join enquiries e on e.id=o.enquiry_id left join tickets t on t.id=o.ticket_id left join staff s on s.id=o.employee where o.id=$1`,
+from outbox o left join access_requests a on a.id=o.access_request left join enquiries e on e.id=o.enquiry_id left join tickets t on t.id=o.ticket_id left join staff s on s.id=o.employee where o.id=$1`,
       [item.id],
     )
   ).rows[0];
@@ -178,16 +196,43 @@ from outbox o left join enquiries e on e.id=o.enquiry_id left join tickets t on 
       r.issuer !== process.env.OIDC_ISSUER ||
       !["administrator", "operator"].includes(r.role) ||
       (!cfg.local && !companyEmail(r.work_email)));
-  const recipient =
-    (cfg.local
-      ? "capture@example.invalid"
-      : cfg.staging || !item.employee
-        ? process.env.CONTACT_TO_EMAIL
-        : r.work_email) || "";
+  const modern = enabled(),
+    recipientBox = route(r.details?.enquiryType || "other");
+  const sender =
+    item.event_kind === "RECEIPT" ||
+    (item.event_kind === "TEST" && item.service_target === "enquiries")
+      ? "enquiries"
+      : "notifications";
+  const template = modern
+    ? (await db.query("select * from service_senders where id=$1", [sender]))
+        .rows[0]
+    : null;
+  const target =
+    item.event_kind === "RECEIPT"
+      ? r.details?.email
+      : item.event_kind === "INVITE"
+        ? r.email
+        : item.event_kind === "TEST"
+          ? process.env.MAIL_TEST_RECIPIENT
+          : item.event_kind === "SECURITY"
+            ? item.service_target
+            : item.employee
+              ? r.work_email
+              : department(recipientBox);
+  const recipient = modern
+    ? (cfg.staging ? process.env.STAGING_RECIPIENT : target) || ""
+    : (cfg.local
+        ? "capture@example.invalid"
+        : cfg.staging || !item.employee
+          ? process.env.CONTACT_TO_EMAIL
+          : r.work_email) || "";
   const job = {
-    reference: item.enquiry_id ?? item.ticket_id,
+    reference:
+      item.enquiry_id ?? item.ticket_id ?? item.access_request ?? item.id,
+    workspace: r.workspace || item.service_target,
+    footer: template?.footer,
     kind: item.event_kind,
-    title: r.source_title,
+    title: r.approved || r.source_title,
     recipient,
   };
   const fingerprint = hashText(
@@ -203,9 +248,14 @@ from outbox o left join enquiries e on e.id=o.enquiry_id left join tickets t on 
   let state = "PENDING",
     failure: string | null = "Transport unavailable",
     provider: string | undefined;
-  if (employee) {
+  if (
+    employee ||
+    (item.event_kind === "INVITE" && r.invite_state !== "Invited")
+  ) {
     state = "CANCELLED";
     failure = "Assignment changed or inactive";
+  } else if (modern && (!recipient || !template?.active)) {
+    failure = "Sender or recipient unavailable";
   } else if (
     Date.now() - item.first_attempt.getTime() > 23 * 3600000 ||
     item.attempts > 8 ||

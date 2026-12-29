@@ -48,22 +48,35 @@ async function navigation(p, id) {
   assert.equal(
     await p
       .locator(
-        'main button:visible, main [role="button"]:visible, main input[type="submit"]:visible',
+        'main button:visible:not([aria-label="Toggle navigation"]), main [role="button"]:visible, main input[type="submit"]:visible',
       )
       .count(),
     0,
     "Add a behavioural check for each new dashboard button",
   );
+  const toggle = p.getByRole("button", { name: "Toggle navigation" });
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await p.locator(".mini").waitFor();
+    await toggle.click();
+    await p.locator(".mini").waitFor({ state: "detached" });
+  }
   const links = await controls.evaluateAll((els) =>
     els.map((a) => [a.innerText, a.getAttribute("href")]),
   );
   const checked = [];
+  const visited = new Set();
+
   for (const [index, [name, path]] of links.entries()) {
     if (path === "/api/auth/signout") continue;
+    if (visited.has(path) && path.startsWith("/admin?day=")) continue;
+    visited.add(path);
     const link = controls.nth(index);
     assert.equal(await link.getAttribute("href"), path, name);
     await link.click();
-    await p.waitForURL(origin + path);
+    if (path === "/mail" || path === "/portal")
+      await p.waitForURL((u) => u.pathname.startsWith(path));
+    else await p.waitForURL(origin + path);
     await p.locator("h1").first().waitFor();
     assert(
       !/not found|server error|application error|something went wrong/i.test(

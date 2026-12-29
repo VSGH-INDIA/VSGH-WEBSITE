@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     await audit(c, actor.id, "export-enquiries", "private-export");
     return (
       await c.query(
-        "SELECT id,category,status,details,created_at FROM enquiries WHERE ($1::boolean OR employee=$2) ORDER BY created_at",
+        "SELECT id,category,status,details,created_at FROM enquiries WHERE category<>'careers' AND ($1::boolean OR employee=$2) ORDER BY created_at",
         [actor.role === "administrator", actor.employee],
       )
     ).rows;

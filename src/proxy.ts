@@ -4,7 +4,9 @@ import { securityHeaders } from "./lib/security-headers";
 export function proxy(request: NextRequest) {
   if (
     publicRelease() &&
-    /^\/(admin|portal|api\/auth)(?:\/|$)/i.test(request.nextUrl.pathname)
+    /^\/(admin|mail|employee|portal|api\/auth)(?:\/|$)/i.test(
+      request.nextUrl.pathname,
+    )
   ) {
     return new NextResponse(null, {
       status: 404,
@@ -16,7 +18,8 @@ export function proxy(request: NextRequest) {
   }
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   let csp = securityHeaders(
-    process.env.VERCEL_ENV === "production",
+    process.env.VERCEL_ENV === "production" ||
+      process.env.VSGH_ENV === "production",
     process.env.NODE_ENV === "development",
   )
     .find((h) => h.key === "Content-Security-Policy")!
@@ -45,14 +48,21 @@ export function proxy(request: NextRequest) {
   headers.set("x-nonce", nonce);
   headers.set(
     "x-vsgh-private",
-    /^\/(admin|portal)(?:\/|$)/.test(request.nextUrl.pathname) ? "1" : "0",
+    /^\/(admin|mail|employee|portal)(?:\/|$)/.test(request.nextUrl.pathname)
+      ? "1"
+      : "0",
   );
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("Content-Security-Policy", csp);
   if (previewFrame) res.headers.set("X-Frame-Options", "SAMEORIGIN");
-  if (process.env.VERCEL_ENV === "preview")
+  if (
+    process.env.VERCEL_ENV === "preview" ||
+    process.env.VSGH_ENV === "staging"
+  )
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-  if (/^\/(admin|portal|api)(?:\/|$)/.test(request.nextUrl.pathname)) {
+  if (
+    /^\/(admin|mail|employee|portal|api)(?:\/|$)/.test(request.nextUrl.pathname)
+  ) {
     res.headers.set("Cache-Control", "private, no-store");
     res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   }

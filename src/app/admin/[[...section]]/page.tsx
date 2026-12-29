@@ -1,3 +1,7 @@
+import { Shell, type Item } from "@/workspaces/shell";
+import { Overview } from "@/workspaces/overview";
+import { enabled } from "@/workspaces/registry";
+import { workspace } from "@/workspaces/permissions";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { authSettings, identity, staff } from "@/cms/access";
@@ -85,12 +89,13 @@ export default async function Admin({
   const demo = configuration().local && process.env.VSGH_OWNER_DEMO === "1";
   if (section === "login")
     return (
-      <main id="main" className="cms-login">
-        <section className="staff-card">
+      <main id="main" className={enabled() ? "v22 entrance" : "cms-login"}>
+        <section className={enabled() ? "panel" : "staff-card"}>
           <strong>
             VSGH INDIA &nbsp; / &nbsp; {demo ? "LOCAL DEMO" : "STAFF"}
           </strong>
           <h1>Staff sign-in</h1>
+          {enabled() && <h2>VSGH CMS</h2>}
           {demo ? (
             <p>
               On the next screen choose <b>VSGH single sign-on</b>, then{" "}
@@ -108,7 +113,7 @@ export default async function Admin({
           {authSettings() ? (
             <Link
               prefetch={false}
-              className="staff-start"
+              className={enabled() ? "primary" : "staff-start"}
               href={
                 "/api/auth/signin?callbackUrl=" +
                 encodeURIComponent(
@@ -127,13 +132,27 @@ export default async function Admin({
               Company sign-in is unavailable. Contact the site administrator.
             </p>
           )}
+          {enabled() && (
+            <>
+              <Link prefetch={false} href="/admin/signup">
+                Request CMS access or activate invitation
+              </Link>
+              <Link prefetch={false} href="/mail/login">
+                Looking for company mail?
+              </Link>
+            </>
+          )}
           {demo && (
             <p className="demo-tools">
               <a href="/demo" target="_blank" rel="noopener">
                 12-step guide
               </a>
-              <a href="/demo/inbox">Local inbox</a>
-              <a href="/portal">Customer portal</a>
+              <Link prefetch={false} href="/demo/inbox">
+                Local inbox
+              </Link>
+              <Link prefetch={false} href="/portal">
+                Customer portal
+              </Link>
               <Link href="/">Public site</Link>
             </p>
           )}
@@ -150,6 +169,7 @@ export default async function Admin({
           ? "?" + (section === "support" ? "ticket" : "lead") + "=" + q.id
           : ""),
     );
+  const person = await workspace();
   const editorial = !["operator", "auditor"].includes(actor.role);
   const allowed = (s: string) =>
     s === "dashboard" ||
@@ -285,7 +305,7 @@ export default async function Admin({
       [doc.id],
     );
     const reviews = await db.query(
-      "SELECT role,approved,note,version FROM reviews WHERE document_id=$1 ORDER BY version DESC,role",
+      "SELECT actor,role,approved,note,version FROM reviews WHERE document_id=$1 ORDER BY version DESC,role",
       [doc.id],
     );
     const releases = await db.query(
@@ -438,7 +458,9 @@ export default async function Admin({
                 doc.state === "IN_REVIEW" &&
                 history.rows[0]?.actor !== actor.id &&
                 !reviews.rows.some(
-                  (r) => r.version === doc.draft && r.role === actor.role,
+                  (r) =>
+                    r.version === doc.draft &&
+                    (r.actor === actor.id || r.role === a),
                 )
               );
             if (a === "publish") return doc.state === "APPROVED";
@@ -578,10 +600,14 @@ export default async function Admin({
       : [];
     body = (
       <>
-        <h1>Website administration</h1>
-        <p>
-          Signed in as {actor.role} · {configuration().mode}
-        </p>
+        {!(person && allowed("enquiries")) && (
+          <>
+            <h1>Website administration</h1>
+            <p>
+              Signed in as {actor.role} · {configuration().mode}
+            </p>
+          </>
+        )}
         <div className="work-links">
           {editorial && (
             <>
@@ -705,84 +731,86 @@ export default async function Admin({
             </label>
           </AdminForm>
         )}
-        {records.rows.map((m) => (
-          <article key={m.id}>
-            <h2>{m.name}</h2>
-            {m.status !== "ARCHIVED" && (
-              <Image
-                unoptimized
-                src={"/admin/media-preview/" + m.id}
-                alt={m.alt}
-                width={180}
-                height={100}
-              />
-            )}
-            <p>
-              {m.width} × {m.height} · Uses including history ·{" "}
-              {m.uses.join(", ") || "None"}
-            </p>
-            <p>
-              {m.status} · {m.alt} · {m.rights}
-            </p>
-            {m.status === "QUARANTINED" && permitted(actor, "save") && (
-              <details>
-                <summary>Edit media details</summary>
+        <div className="media-grid">
+          {records.rows.map((m) => (
+            <article key={m.id}>
+              <h2>{m.name}</h2>
+              {m.status !== "ARCHIVED" && (
+                <Image
+                  unoptimized
+                  src={"/admin/media-preview/" + m.id}
+                  alt={m.alt}
+                  width={180}
+                  height={100}
+                />
+              )}
+              <p>
+                {m.width} × {m.height} · Uses including history ·{" "}
+                {m.uses.join(", ") || "None"}
+              </p>
+              <p>
+                {m.status} · {m.alt} · {m.rights}
+              </p>
+              {m.status === "QUARANTINED" && permitted(actor, "save") && (
+                <details>
+                  <summary>Edit media details</summary>
+                  <AdminForm>
+                    <input type="hidden" name="action" value="media-details" />
+                    <input type="hidden" name="id" value={m.id} />
+                    <label>
+                      Display filename
+                      <input
+                        name="name"
+                        defaultValue={m.name}
+                        required
+                        maxLength={100}
+                      />
+                    </label>
+                    <label>
+                      Usage rights
+                      <input
+                        name="rights"
+                        defaultValue={m.rights}
+                        required
+                        maxLength={500}
+                      />
+                    </label>
+                    <label>
+                      Image description
+                      <input
+                        name="alt"
+                        defaultValue={m.alt}
+                        required
+                        maxLength={180}
+                      />
+                    </label>
+                  </AdminForm>
+                </details>
+              )}
+              {m.status === "QUARANTINED" && (
+                <Link href={"/admin/media-preview/" + m.id}>
+                  Review image derivative
+                </Link>
+              )}
+              {m.status === "APPROVED" && (
+                <Link href={"/media/" + m.id}>View approved image</Link>
+              )}
+              {permitted(actor, "publish") && (
                 <AdminForm>
-                  <input type="hidden" name="action" value="media-details" />
                   <input type="hidden" name="id" value={m.id} />
                   <label>
-                    Display filename
-                    <input
-                      name="name"
-                      defaultValue={m.name}
-                      required
-                      maxLength={100}
-                    />
-                  </label>
-                  <label>
-                    Usage rights
-                    <input
-                      name="rights"
-                      defaultValue={m.rights}
-                      required
-                      maxLength={500}
-                    />
-                  </label>
-                  <label>
-                    Image description
-                    <input
-                      name="alt"
-                      defaultValue={m.alt}
-                      required
-                      maxLength={180}
-                    />
+                    Media action
+                    <select name="action">
+                      <option value="approve-media">Approve derivative</option>
+                      <option value="archive-media">Archive asset</option>
+                    </select>
                   </label>
                 </AdminForm>
-              </details>
-            )}
-            {m.status === "QUARANTINED" && (
-              <Link href={"/admin/media-preview/" + m.id}>
-                Review image derivative
-              </Link>
-            )}
-            {m.status === "APPROVED" && (
-              <Link href={"/media/" + m.id}>View approved image</Link>
-            )}
-            {permitted(actor, "publish") && (
-              <AdminForm>
-                <input type="hidden" name="id" value={m.id} />
-                <label>
-                  Media action
-                  <select name="action">
-                    <option value="approve-media">Approve derivative</option>
-                    <option value="archive-media">Archive asset</option>
-                  </select>
-                </label>
-              </AdminForm>
-            )}
-          </article>
-        ))}
-        {!records.rowCount && <p>No media uploaded.</p>}
+              )}
+            </article>
+          ))}
+          {!records.rowCount && <p>No media uploaded.</p>}
+        </div>
       </>
     );
   } else if (operations.includes(section)) {
@@ -997,6 +1025,59 @@ export default async function Admin({
       </>
     );
   }
+  if (person) {
+    const groups: Record<string, string> = {
+      dashboard: "Overview",
+      customers: "Business",
+      work: "Business",
+      support: "Business",
+      enquiries: "Business",
+      notifications: "Settings",
+      audit: "Settings",
+      users: "People",
+      settings: "Settings",
+    };
+    const items: Item[] = [];
+    for (const group of [
+      "Overview",
+      "Website",
+      "Business",
+      "People",
+      "Settings",
+    ]) {
+      for (const [key, label] of Object.entries(sections))
+        if (allowed(key) && (groups[key] || "Website") === group)
+          items.push([label, "/admin/" + key, group]);
+      if (group === "People" && actor.role === "administrator")
+        items.push(["Access requests", "/admin/access-requests", group]);
+    }
+    items.push(["Account and sessions", "/employee", "Settings"]);
+    if (demo) {
+      items.push(["Owner guide", "/demo", "Help"]);
+      if (person.seat) items.push(["Local inbox", "/demo/inbox", "Help"]);
+    }
+    items.push(["Customer portal", "/portal", "Help"]);
+    return (
+      <Shell
+        name={person.name}
+        role={person.seat ? "Superadmin · SA-" + person.seat : actor.role}
+        active={sections[section] || "Editor"}
+        local={demo}
+        tools={actor.role === "administrator"}
+        other={!!person.boxes.length || person.admin}
+        items={items}
+      >
+        {section === "dashboard" && allowed("enquiries") && (
+          <Overview actor={actor} q={q} />
+        )}
+        <div
+          className={"cms-shell " + (section === "dashboard" ? "lower" : "")}
+        >
+          <div>{body}</div>
+        </div>
+      </Shell>
+    );
+  }
   return (
     <main id="main" className="cms-shell">
       <nav aria-label="CMS navigation">
@@ -1030,12 +1111,18 @@ export default async function Admin({
         </p>
         {demo && (
           <div className="demo-tools">
-            <a href="/demo">12-step guide</a>
+            <Link prefetch={false} href="/demo">
+              12-step guide
+            </Link>
             {actor.role === "administrator" && (
-              <a href="/demo/inbox">Local inbox</a>
+              <Link prefetch={false} href="/demo/inbox">
+                Local inbox
+              </Link>
             )}
             <Link href="/">Public site</Link>
-            <a href="/portal">Customer portal</a>
+            <Link prefetch={false} href="/portal">
+              Customer portal
+            </Link>
           </div>
         )}
         {body}

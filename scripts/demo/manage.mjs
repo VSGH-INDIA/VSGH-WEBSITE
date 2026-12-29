@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 process.umask(0o077);
 const action = process.argv[2],
-  label = "com.vsgh.owner-demo-21",
+  label = "com.vsgh.owner-demo-22",
   domain = "gui/" + process.getuid(),
   job = domain + "/" + label,
   plist = join(home, label + ".plist");

@@ -1,11 +1,14 @@
 import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/security-headers";
 
-const isProduction = process.env.VERCEL_ENV === "production";
+const isProduction =
+  process.env.VERCEL_ENV === "production" ||
+  process.env.VSGH_ENV === "production";
 const isDevelopment = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  experimental: { serverActions: { bodySizeLimit: "3mb" } },
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   images: {

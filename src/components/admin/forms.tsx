@@ -63,6 +63,7 @@ export function AdminForm({
   return (
     <form action={action}>
       {children}
+      {pending && <progress aria-label="Saving changes" />}
       <button disabled={pending}>{pending ? "Saving…" : label}</button>
       <output aria-live="polite">{message}</output>
     </form>
@@ -330,22 +331,78 @@ export function Editor({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
   return (
-    <form ref={formRef} action={action}>
-      <input type="hidden" name="path" value={path} />
-      <input type="hidden" name="version" value={version} />
-      <input type="hidden" name="payload" value={JSON.stringify(data)} />
-      <fieldset disabled={pending}>
-        {allowed.includes("save") ? (
-          <Field
-            name="Page fields"
-            value={data}
-            onChange={setData}
-            choices={choices}
-          />
-        ) : (
-          <ReadFields data={data} />
-        )}
-      </fieldset>
+    <form ref={formRef} action={action} className="editform">
+      {allowed.includes("save") && (
+        <div className="draft-tools">
+          <b>Draft {version}</b>{" "}
+          <button
+            type="button"
+            disabled={!dirty || pending}
+            onClick={() => setData(initial)}
+          >
+            Undo unsaved edits
+          </button>
+          {message.startsWith("Revision changed") && (
+            <a href={""}>Reload latest revision</a>
+          )}
+        </div>
+      )}
+      <div
+        className={
+          path === "/" || path.startsWith("/it-solutions/") ? "editing" : ""
+        }
+      >
+        <input type="hidden" name="path" value={path} />
+        <input type="hidden" name="version" value={version} />
+        <input type="hidden" name="payload" value={JSON.stringify(data)} />
+        <fieldset disabled={pending}>
+          {allowed.includes("save") ? (
+            <Field
+              name="Page fields"
+              value={data}
+              onChange={setData}
+              choices={choices}
+            />
+          ) : (
+            <ReadFields data={data} />
+          )}
+        </fieldset>
+        {data &&
+          typeof data === "object" &&
+          !Array.isArray(data) &&
+          (path === "/" || path.startsWith("/it-solutions/")) && (
+            <aside className="livecard">
+              <h2>Live draft preview</h2>
+              <p>{String(data.title || "")}</p>
+              {typeof data.headline === "string" && data.headline.trim() && (
+                <h2>{data.headline}</h2>
+              )}
+              <p>{String(data.summary || "")}</p>
+              {typeof data.image === "string" &&
+                /^\/(images|media)\//.test(data.image) && (
+                  <div
+                    className="draft-photo"
+                    role="img"
+                    aria-label={String(data.alt || "Preview")}
+                    style={{
+                      backgroundImage:
+                        "url(" + JSON.stringify(data.image) + ")",
+                    }}
+                  />
+                )}
+              <p>
+                {Array.isArray(data.featured) &&
+                  data.featured
+                    .map((x) => String(x).split("/").pop())
+                    .join(" · ")}
+              </p>
+              <small>
+                Save and choose Preview this revision for the full page and
+                device widths.
+              </small>
+            </aside>
+          )}
+      </div>
       <label>
         Review note
         <textarea name="note" maxLength={1200} />

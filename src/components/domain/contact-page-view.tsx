@@ -201,6 +201,15 @@ export async function ContactPageView({
             {paths.includes("/terms") && (
               <Link href="/terms">Enquiry terms</Link>
             )}
+            {config.address === "sales@vsghindia.com" &&
+              ["network-site-survey", "network-rfq"].includes(
+                enquiry || "",
+              ) && (
+                <p>
+                  For survey and quotation enquiries, you can also email{" "}
+                  <a href="mailto:sales@vsghindia.com">sales@vsghindia.com</a>.
+                </p>
+              )}
             <ContactEnquiryForm
               key={context?.path ?? "general"}
               sourcePath={context?.path}

@@ -6,11 +6,16 @@ const {
   MONITOR_WEBHOOK,
   VERCEL_AUTOMATION_BYPASS_SECRET,
 } = process.env;
+const privateStage =
+  /^https:\/\/[a-z0-9.-]+$/.test(STAGING_ORIGIN) &&
+  !STAGING_ORIGIN.endsWith("vsghindia.com") &&
+  process.env.STAGING_ACCESS_TOKEN?.length >= 32;
 const stage = VSGH_ENV === "staging";
 assert(
-  (stage &&
-    /^https:\/\/[a-z0-9.-]+\.vercel\.app$/.test(STAGING_ORIGIN) &&
-    VERCEL_AUTOMATION_BYPASS_SECRET) ||
+  (stage && privateStage) ||
+    (stage &&
+      /^https:\/\/[a-z0-9.-]+\.vercel\.app$/.test(STAGING_ORIGIN) &&
+      VERCEL_AUTOMATION_BYPASS_SECRET) ||
     VSGH_ENV === "production",
 );
 assert(CRON_SECRET?.length >= 32 && MONITOR_WEBHOOK?.startsWith("https://"));
@@ -22,7 +27,9 @@ const request = (url, options) =>
     signal: AbortSignal.timeout(12000),
   }).catch(() => null);
 const headers = stage
-  ? { "x-vercel-protection-bypass": VERCEL_AUTOMATION_BYPASS_SECRET }
+  ? privateStage
+    ? { "x-vsgh-stage": process.env.STAGING_ACCESS_TOKEN }
+    : { "x-vercel-protection-bypass": VERCEL_AUTOMATION_BYPASS_SECRET }
   : {};
 const [website, health] = await Promise.all([
   request(target, { headers }),

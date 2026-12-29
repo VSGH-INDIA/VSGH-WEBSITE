@@ -42,8 +42,9 @@ export async function tour({ admin, login, go, guest }) {
   }
   const edit = (path) => "/admin/edit?path=" + encodeURIComponent(path);
   await shot(admin, 1);
-  const tech = await login("technical"),
-    biz = await login("business"),
+  const owners = process.env.VSGH_REHEARSAL === "1";
+  const tech = await login(owners ? "second" : "technical"),
+    biz = await login(owners ? "third" : "business"),
     pub = await login("publisher");
   async function release(path, version) {
     await decide(admin, "Submit", "· IN_REVIEW ·");
@@ -180,15 +181,18 @@ export async function tour({ admin, login, go, guest }) {
   for (let n = 0; n < 20; n++) {
     await go(owner, "/demo/inbox");
     const text = await owner.locator("main").innerText();
-    if (refs.every((ref) => text.includes(ref))) break;
+    if (refs.every((ref) => text.split(ref).length >= 5)) break;
     await owner.waitForTimeout(1500);
   }
   for (const ref of refs)
     assert.equal(
       await owner.locator("article").filter({ hasText: ref }).count(),
-      1,
+      2,
     );
-  const message = owner.locator("article").filter({ hasText: refs[0] });
+  const message = owner
+    .locator("article")
+    .filter({ hasText: refs[0] })
+    .filter({ hasText: "Open in CMS" });
   assert((await message.innerText()).includes(title));
   await shot(owner, 7, message);
   await message.getByText("Open in CMS").click();

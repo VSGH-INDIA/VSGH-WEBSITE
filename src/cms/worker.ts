@@ -39,6 +39,25 @@ export async function runWorker() {
               if ((await readFile(file, "utf8")) !== message)
                 throw Error("Capture mismatch");
             }
+            if (
+              process.env.VSGH_WORKSPACES === "true" &&
+              job.kind === "INTAKE"
+            ) {
+              const mail = JSON.parse(message);
+              await database().query(
+                "insert into local_letters(id,box,folder,thread,sender,recipients,subject,body,lead,reply_to) select $1,id,'Inbox',$2::uuid::text,$3,$4,$5,$6,$2::uuid,$7 from mailboxes where address=$8 on conflict(id) do nothing",
+                [
+                  key,
+                  job.reference,
+                  mail.from,
+                  mail.to,
+                  mail.subject,
+                  mail.text,
+                  input.email,
+                  job.recipient,
+                ],
+              );
+            }
             return { ok: true, id: "local-" + key };
           }
         : deliverContactEnquiry,

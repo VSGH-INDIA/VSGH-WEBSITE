@@ -312,7 +312,8 @@ export async function Workspace({
       "Notification issues":
         "exists(select 1 from outbox o where o.enquiry_id=e.id and o.state in ('DELAYED','FAILED','BOUNCED','SUPPRESSED','RECONCILE','LEGACY_UNVERIFIED'))",
     };
-    const scope = " from enquiries e where ($1::boolean or e.employee=$2)";
+    const scope =
+      " from enquiries e where e.category<>'careers' and ($1::boolean or e.employee=$2)";
     const counts = (
       await db.query(
         "select " +

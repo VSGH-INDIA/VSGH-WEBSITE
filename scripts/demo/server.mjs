@@ -15,7 +15,15 @@ import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 import pg from "pg";
-import { home, issuer, origin, runtime, socket, pairing } from "./config.mjs";
+import {
+  port,
+  home,
+  issuer,
+  origin,
+  runtime,
+  socket,
+  pairing,
+} from "./config.mjs";
 import { serve } from "./web.mjs";
 process.umask(0o077);
 assert(
@@ -42,7 +50,7 @@ const child = (file, args, env = base) =>
   execFileSync(file, args, { env, stdio: ["ignore", "inherit", "inherit"] });
 if (!existsSync(pass)) writeFileSync(pass, secret(), { flag: "wx" });
 const password = readFileSync(pass, "utf8"),
-  dbPort = 54219;
+  dbPort = 54229 + (port - 4220);
 const db = new Postgres({
   port: dbPort,
   user: "postgres",
@@ -64,10 +72,14 @@ const env = {
     password +
     "@127.0.0.1:" +
     dbPort +
-    "/owner_demo_v2",
+    "/owner22_demo_v2",
   AUTH_URL: origin,
+  MAIL_TEST_RECIPIENT: "capture@example.invalid",
   AUTH_SECRET: secret(),
-  OIDC_CLIENT_ID: "local-vsgh",
+  OIDC_CLIENT_ID: "local-vsgh-" + port,
+  VSGH_WORKSPACES: "true",
+  VSGH_REHEARSAL: process.env.VSGH_REHEARSAL,
+  VSGH_FIXTURE_DIR: process.env.VSGH_FIXTURE_DIR,
   OIDC_CLIENT_SECRET: secret(),
   OIDC_ISSUER: issuer,
   NODE_EXTRA_CA_CERTS: cert,
@@ -131,7 +143,7 @@ async function main() {
   await db.start();
   started = true;
   const client = new pg.Client({
-    connectionString: env.DATABASE_URL.replace(/owner_demo_v2$/, "postgres"),
+    connectionString: env.DATABASE_URL.replace(/owner22_demo_v2$/, "postgres"),
   });
   await client.connect();
   assert.equal(
@@ -141,11 +153,11 @@ async function main() {
   if (
     !(
       await client.query(
-        "select 1 from pg_database where datname='owner_demo_v2'",
+        "select 1 from pg_database where datname='owner22_demo_v2'",
       )
     ).rowCount
   )
-    await db.createDatabase("owner_demo_v2");
+    await db.createDatabase("owner22_demo_v2");
   await client.end();
   const ts = (script, ...args) =>
     child(
@@ -166,6 +178,7 @@ async function main() {
     ts("cms/import", fixture, "--apply");
     ts("demo/seed");
   }
+  ts("demo/mail");
   await pool.query("delete from sessions");
   await pool.end();
   execFileSync(
@@ -193,12 +206,12 @@ async function main() {
   provider.issuer.url = issuer;
   await provider.issuer.keys.generate("RS256");
   web = await serve({ provider, Events, access, env });
-  await provider.start(4212, "127.0.0.1");
+  await provider.start(port + 2, "127.0.0.1");
   assert.equal(provider.issuer.url, issuer);
   service([join(home, "app", "server.js")], {
     ...env,
     HOSTNAME: "127.0.0.1",
-    PORT: "4211",
+    PORT: String(port + 1),
   });
   service(["--import", "tsx", "scripts/cms/dispatch.ts", "--watch"], env);
   for (let i = 0; i < 120; i++) {

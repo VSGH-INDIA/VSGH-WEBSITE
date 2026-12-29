@@ -1,3 +1,5 @@
+import { notice } from "@/workspaces/notices";
+import { enabled } from "@/workspaces/registry";
 import { databaseLimit } from "@/cms/enquiries";
 
 import { createHash, randomUUID } from "node:crypto";
@@ -105,6 +107,7 @@ import { configuration } from "./activation";
 import type { Notification } from "@/cms/enquiries";
 export function renderNotification(enquiry: ContactEnquiry, job: Notification) {
   const config = configuration();
+  if (enabled()) return notice(enquiry, job);
   const category =
     job.kind === "TICKET"
       ? "Ticket update"

@@ -1,4 +1,5 @@
 import { jwtVerify, createRemoteJWKSet } from "jose";
+import { configuration } from "@/lib/activation";
 import { admit } from "@/cms/directory";
 import { Auth } from "@auth/core";
 import PostgresAdapter from "@auth/pg-adapter";
@@ -16,6 +17,31 @@ async function handler(request: Request) {
   );
   const res = await Auth(canonical, {
     basePath: "/api/auth",
+    ...(configuration().local && process.env.VSGH_OWNER_DEMO === "1"
+      ? {
+          cookies: Object.fromEntries(
+            Object.entries({
+              sessionToken: "session-token",
+              callbackUrl: "callback-url",
+              csrfToken: "csrf-token",
+              pkceCodeVerifier: "pkce",
+              state: "state",
+              nonce: "nonce",
+            }).map(([k, n]) => [
+              k,
+              {
+                name: "vsgh22." + n,
+                options: {
+                  path: "/",
+                  httpOnly: true,
+                  sameSite: "lax",
+                  secure: false,
+                },
+              },
+            ]),
+          ),
+        }
+      : {}),
     secret: config.secret,
     trustHost: true,
     useSecureCookies: config.secure,

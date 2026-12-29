@@ -67,6 +67,11 @@ export async function admit(
           [address, address.split("@")[0], person.id],
         );
     }
+    if (process.env.VSGH_WORKSPACES === "true" && verified && address) {
+      const { verifyWorkspace } = await import("@/workspaces/enroll");
+      const accepted = await verifyWorkspace(c, issuer, sub, address);
+      if (accepted !== null) return accepted;
+    }
     return Boolean(
       (
         await c.query(
@@ -97,6 +102,11 @@ export async function directoryChange(c: PoolClient, a: Actor, f: FormData) {
             roles.includes(get("role")))),
       "Supply a valid name and verified work address.",
     );
+    if (staff && process.env.VSGH_WORKSPACES === "true")
+      check(
+        get("role") !== "administrator" || a.seat,
+        "Only a superadmin can invite an administrator.",
+      );
     if (staff)
       check(
         !(
@@ -144,6 +154,20 @@ export async function directoryChange(c: PoolClient, a: Actor, f: FormData) {
       )
     ).rows[0];
     check(current);
+    if (
+      process.env.VSGH_WORKSPACES === "true" &&
+      (get("role") === "administrator" || current.role === "administrator")
+    )
+      check(a.seat, "Only a superadmin can change administrator privileges.");
+    check(
+      !(
+        await c.query(
+          "select 1 from principals p join owner_seats s on s.principal=p.id where p.issuer=$1 and p.subject=$2",
+          [issuer, current.subject],
+        )
+      ).rowCount,
+      "Use the seat recovery workflow.",
+    );
     const active = get("active") === "on",
       role = get("role");
     if (

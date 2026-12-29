@@ -1,0 +1,16 @@
+{$VSGH_HOST} {
+ header X-Robots-Tag "noindex, nofollow, noarchive"
+ @approved header X-VSGH-Stage {$STAGING_ACCESS_TOKEN}
+ handle @approved {
+  request_body {
+   max_size 10MB
+  }
+  reverse_proxy 127.0.0.1:3000 {
+   header_up X-VSGH-Client-IP {remote_host}
+   header_up -X-VSGH-Stage
+   header_up -Forwarded
+   header_up X-Forwarded-Host {host}
+  }
+ }
+ respond 403
+}

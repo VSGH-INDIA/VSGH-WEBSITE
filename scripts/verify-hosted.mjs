@@ -8,10 +8,16 @@ const live = "https://vsghindia.com",
   staging = target === "staging",
   origin = staging ? process.env.STAGING_ORIGIN : live;
 const headers = {};
+const privateStage =
+  staging &&
+  /^https:\/\/[a-z0-9.-]+$/.test(origin) &&
+  !origin.endsWith("vsghindia.com") &&
+  process.env.STAGING_ACCESS_TOKEN?.length >= 32;
 if (staging) {
   assert(
-    /^https:\/\/[a-z0-9.-]+\.vercel\.app$/.test(origin) &&
-      process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
+    privateStage ||
+      (/^https:\/\/[a-z0-9.-]+\.vercel\.app$/.test(origin) &&
+        process.env.VERCEL_AUTOMATION_BYPASS_SECRET),
     "Supply the protected project preview origin and scoped automation credential",
   );
   assert(
@@ -20,8 +26,10 @@ if (staging) {
     ),
     "Expected deployment protection",
   );
-  headers["x-vercel-protection-bypass"] =
-    process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  if (privateStage) headers["x-vsgh-stage"] = process.env.STAGING_ACCESS_TOKEN;
+  else
+    headers["x-vercel-protection-bypass"] =
+      process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 }
 async function get(path) {
   const url = new URL(path, origin);

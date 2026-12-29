@@ -55,7 +55,10 @@ export async function work(c: PoolClient, a: Actor, f: FormData) {
   check(note.length <= 2400, "Shorten the note to 2400 characters.");
   if (action === "lead" || action === "convert") {
     const lead = (
-      await c.query("select * from enquiries where id=$1 for update", [id])
+      await c.query(
+        "select * from enquiries where id=$1 and category<>'careers' for update",
+        [id],
+      )
     ).rows[0];
     check(lead && (admin || a.employee === lead.employee));
     if (action === "convert") {
