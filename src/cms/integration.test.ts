@@ -543,6 +543,84 @@ describe.skipIf(!url)("isolated PostgreSQL acceptance", () => {
       else delete process.env.OIDC_ISSUER;
     }
   });
+  it("V22-03 all owners have the full editorial action set", async () => {
+    const { actions, permitted } = await import("./editorial");
+    for (const seat of [1, 2, 3])
+      for (const action of actions)
+        expect(
+          permitted({ role: "administrator", seat, id: randomUUID() }, action),
+        ).toBe(true);
+  });
+  it("V22-04 invited seat requires the bound identity and activates only once", async () => {
+    const { verifyWorkspace } = await import("../workspaces/enroll");
+    const issuer = "https://owner.example.invalid",
+      subject = randomUUID(),
+      email = "seat1@example.invalid";
+    const db = database();
+    await db.query(
+      "insert into access_requests(workspace,issuer,email,name,department,responsibility,approved,seat,state,verified_subject) values('cms',$1,$2,'Test person','Owners','Global owner','administrator',1,'Invited',$3)",
+      [issuer, email, subject],
+    );
+    expect(
+      await transaction((c) =>
+        verifyWorkspace(c, issuer, subject, "other@example.invalid"),
+      ),
+    ).toBeNull();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      expect(
+        await transaction((c) => verifyWorkspace(c, issuer, subject, email)),
+      ).toBe(true);
+    }
+    expect(
+      (
+        await db.query(
+          "select 1 from owner_seats s join principals p on p.id=s.principal join staff a on p.issuer=a.issuer and p.subject=a.subject where a.role='administrator' and a.active and p.subject=$1",
+          [subject],
+        )
+      ).rowCount,
+    ).toBe(1);
+    expect(
+      await transaction((c) => verifyWorkspace(c, issuer, randomUUID(), email)),
+    ).toBe(false);
+  });
+  it.each([
+    "Declined",
+    "Revoked",
+    "Expired",
+    "Failed",
+    "Provisioning",
+    "Pending",
+    "Suspended",
+  ])("V22-04/05 %s grants neither workspace", async (state) => {
+    const { verifyWorkspace } = await import("../workspaces/enroll");
+    const issuer = "https://enrol.example.invalid",
+      subject = randomUUID(),
+      email = subject + "@example.invalid";
+    const db = database();
+    for (const area of ["cms", "mail"]) {
+      const input = [
+        area,
+        issuer,
+        email,
+        state === "Expired" ? "Invited" : state,
+        state === "Expired" ? "-1 day" : "1 day",
+      ];
+      const sql =
+        "insert into access_requests(workspace,issuer,email,name,department,responsibility,approved,state,expires) values($1,$2,$3,'New starter','Field','Technician','editor',$4,now()+$5::interval) on conflict do nothing";
+      await db.query(sql, input);
+      if (state === "Pending")
+        expect((await db.query(sql, input)).rowCount).toBe(0);
+    }
+    await transaction((c) => verifyWorkspace(c, issuer, subject, email));
+    expect(
+      (
+        await db.query(
+          "select 1 from staff where subject=$1 union all select 1 from delegations d join principals p on p.id=d.principal where p.subject=$1",
+          [subject],
+        )
+      ).rowCount,
+    ).toBe(0);
+  });
   afterAll(async () => {
     if (url) await database().end();
   });
