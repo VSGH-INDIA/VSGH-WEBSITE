@@ -2,6 +2,8 @@
 
 **22 December 2026 · HOLD.** [The public site](https://vsghindia.com/) still serves the approved 2.0 snapshot. The candidate works locally with isolated data. Its CMS, portal and online enquiries are not live. No company inbox receipt has been verified.
 
+**Owner review update** — The owner confirmed personal inspection and approval of the existing 2.1 CMS when commissioning [2.2](../v2.2/README.md). The historical release decision below applies to infrastructure and production readiness. The changed 2.2 flows still require their own review.
+
 ## Where to start
 
 - [Local Mac demonstration](LOCAL-DEMO.md) includes the private browser pairing procedure, role guide, full list of local interfaces and safe shutdown.

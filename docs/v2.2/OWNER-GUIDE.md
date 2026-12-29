@@ -1,0 +1,22 @@
+# Nine tasks for owner review
+
+Start with [the CMS login](http://127.0.0.1:4220/admin/login) in the paired browser. If the identity screen asks to pair, run `npm run demo:open` in the project. Choose **Continue with company sign-in**, then **VSGH single sign-on**, then **Leela Rao · Owner**. The Mac simulates MFA. The [illustrated 12-step guide](http://127.0.0.1:4220/demo) covers the original workflow. The following nine tasks cover the changes. Use fictional details only. Tabs in one browser profile share the current account. Save before signing out and changing identities.
+
+![Owner dashboard](images/dashboard-1440.jpg)
+
+1. **Check access.** Open Access requests and inspect SA-1 Leela Rao, SA-2 Daya Joseph and SA-3 Farah Ali. The demo has already enrolled them. A real invitee starts at CMS signup, selects Activate my invitation and completes MFA. Do not suspend these seats during routine review.
+2. **Assign work.** Choose a day with a dot in the calendar. Open Overdue follow-ups, select an enquiry, choose Ananya Iyer, add a note, set a new follow-up date and save. Reopen the dashboard to check the counts.
+3. **Publish and restore.** Choose Edit homepage. Note the current published version. Edit Summary and save. For a new hero, upload an image in Media with rights and alternative text. Have a different authorized person approve it. Select that image on the homepage only. Preview the saved revision at phone width and submit. As Daya approve technical review, then as Farah approve business review. Leela can now confirm Publish. Inspect the public page. In Version history choose the old release and confirm Rollback. To return to the new version, choose the newer approved release. Use Add networking service to create, review and publish a service before selecting it under Featured.
+4. **Add CMS staff.** From Access requests invite Sahil using joiner@example.invalid as an editor. Sign out and activate at [CMS signup](http://127.0.0.1:4220/admin/signup) as Sahil V. Verify the editor has no Mail switch. Kiran Singh is already a CMS-only administrator.
+5. **Add a mail operator.** Request Sales from [Mail signup](http://127.0.0.1:4220/mail/signup) as applicant@example.invalid. Activate as Disha S to verify. As Leela, open Mail administration and approve Sales with Send As. Switch back to Disha, activate again and check Sales. Confirm CMS remains unavailable. Pia Thomas is already a Sales operator.
+
+![Sales inbox and reading pane](images/inbox-1440.jpg)
+
+6. **Check the sender.** As each owner, select the mailbox name above the folders. Open each of the five inboxes and reply to a fictional thread. Verify the exact From in the composer, then inspect Sent and [local delivery](http://127.0.0.1:4220/demo/inbox). Use Save draft to resume later. Local capture never sends to the internet. Real delivery requires separate approval and controlled accounts.
+7. **Follow one reference.** Use a service page on the [local website](http://127.0.0.1:4220/) to request a survey with a fictional external address. Record the reference. Match the Sales alert and customer receipt in capture, then open the Sales thread, reply and use Open enquiry to assign the work. Qualify it before conversion. Select the customer, scope, next step and owner to create the project. A customer can open a support ticket through the portal. Mark each staff response public or internal deliberately.
+8. **Check privacy.** Compare Asha Roy in Careers with Pia in Sales. Asha should see no Sales messages. As an owner revoke the temporary Sales delegate, then check that the old session can no longer open the inbox. Do not use actual recruitment information.
+9. **Practise recovery.** Inspect Notification health. One TEST record is deliberately marked FAILED with no provider reference. For this local drill only, enter a reason, confirm no previous acceptance and choose Queue checked event. Close the CMS tab. Reopen capture after a few seconds. Confirm delivery and worker heartbeat. Ask the backup custodian to show the latest encrypted restore result. Actual backups and delivery evidence are separate.
+
+[Grant matrix](images/access-1440.jpg) · [Compose](images/compose-1440.jpg) · [Phone signup](images/signup-390.jpg) · [Phone editor](images/editor-390.jpg)
+
+Record person or role, task, device, result, need for assistance and corrections privately. The owner, a CMS-only employee and a Mail-only employee must each report their own results. The software rehearsal cannot sign off for them.
