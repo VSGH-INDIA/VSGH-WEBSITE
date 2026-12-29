@@ -36,7 +36,7 @@ export async function requestAccess(f: FormData) {
     !z.email().safeParse(email).success ||
     name.length < 2 ||
     !department ||
-    !reason ||
+    !get("reason") ||
     (proposed && (!available(proposed) || area !== "mail"))
   )
     redirect(url + "?invalid=1");
@@ -344,6 +344,11 @@ export async function accessAction(f: FormData) {
             "Only an owner can grant mailbox or administrator privileges.",
           );
         }
+        if (a === "Invite")
+          await c.query(
+            "update access_requests set state='Expired' where issuer=$1 and email=$2 and expires<=now() and state in ('Verify','Pending','Failed','Provisioning','Invited')",
+            [issuer, email],
+          );
         let key = id;
         if (a === "Invite") {
           check(

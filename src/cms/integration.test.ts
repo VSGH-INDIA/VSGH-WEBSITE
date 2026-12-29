@@ -315,6 +315,17 @@ describe.skipIf(!url)("isolated PostgreSQL acceptance", () => {
       (await db.query("select state from outbox where enquiry_id=$1", [id]))
         .rows[0].state,
     ).toBe("BOUNCED");
+    await recordDelivery(
+      randomUUID(),
+      provider,
+      "email.complained",
+      new Date(),
+    );
+    await recordDelivery(randomUUID(), provider, "email.delivered", new Date());
+    expect(
+      (await db.query("select state from outbox where enquiry_id=$1", [id]))
+        .rows[0].state,
+    ).toBe("COMPLAINT");
     const next = await receive(data);
     await db.query(
       "update outbox set first_attempt=now()-interval '24 hours',state='SENDING',attempts=3 where enquiry_id=$1",

@@ -126,6 +126,19 @@ describe("V22-09 delegated Microsoft Graph contract", () => {
     ).rejects.toThrow();
     expect(send).toHaveBeenCalledTimes(2);
   });
+  it("backs off on reads and does not repeat throttled writes", async () => {
+    const fake = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(null, { status: 429, headers: { "retry-after": "0" } }),
+      )
+      .mockResolvedValueOnce(Response.json(entity))
+      .mockResolvedValueOnce(new Response(null, { status: 429 }));
+    const api = graphStore(box, "fixture", fake);
+    expect((await api.get("item")).id).toBe(entity.id);
+    await expect(api.submit("key", message, false)).rejects.toThrow();
+    expect(fake).toHaveBeenCalledTimes(3);
+  });
   it("honours provider denial", async () => {
     const denied = vi
       .fn()

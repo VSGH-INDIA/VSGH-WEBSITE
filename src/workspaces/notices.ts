@@ -65,6 +65,14 @@ export function notice(enquiry: ContactEnquiry | undefined, job: Notification) {
         : k === "TEST"
           ? "Check the sender and reply address."
           : job.title?.replace(/[\r\n]/g, " ") || "Please review this update.",
+    ...(k === "INTAKE" && box === "careers" && enquiry
+      ? [
+          "Recruitment enquiry for authorized HR staff",
+          enquiry.name,
+          enquiry.email,
+          enquiry.message,
+        ]
+      : []),
     "Reference " + ref,
     job.footer || "VSGH India",
   ].join("\n");

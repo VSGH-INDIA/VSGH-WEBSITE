@@ -190,7 +190,7 @@ export async function Workspace({
     const cfg = configuration(),
       health = await db.query("select * from operations order by key"),
       items = await db.query(
-        "select *,extract(epoch from now()-created_at)::int/60 age from outbox order by (state in ('RECONCILE','FAILED','BOUNCED','SUPPRESSED','LEGACY_UNVERIFIED')) desc,created_at desc limit 101 offset $1",
+        "select *,extract(epoch from now()-created_at)::int/60 age from outbox order by (state in ('RECONCILE','FAILED','COMPLAINT','BOUNCED','SUPPRESSED','LEGACY_UNVERIFIED')) desc,created_at desc limit 101 offset $1",
         [Math.max(0, Math.min(10000, Math.floor(Number(q.page) || 0))) * 100],
       );
     const totals = (
@@ -310,7 +310,7 @@ export async function Workspace({
       Overdue:
         "e.follow_up<(now() at time zone 'Asia/Kolkata')::date and e.status<>'CLOSED'",
       "Notification issues":
-        "exists(select 1 from outbox o where o.enquiry_id=e.id and o.state in ('DELAYED','FAILED','BOUNCED','SUPPRESSED','RECONCILE','LEGACY_UNVERIFIED'))",
+        "exists(select 1 from outbox o where o.enquiry_id=e.id and o.state in ('DELAYED','FAILED','COMPLAINT','BOUNCED','SUPPRESSED','RECONCILE','LEGACY_UNVERIFIED'))",
     };
     const scope =
       " from enquiries e where e.category<>'careers' and ($1::boolean or e.employee=$2)";

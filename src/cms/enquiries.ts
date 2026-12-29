@@ -123,6 +123,7 @@ async function reconcile(c: PoolClient, provider: string) {
     ])
   ).rows.map((r) => r.event_type);
   const state = [
+    "COMPLAINT",
     "BOUNCED",
     "SUPPRESSED",
     "FAILED",
@@ -131,7 +132,7 @@ async function reconcile(c: PoolClient, provider: string) {
   ].find((s) => list.includes(s));
   if (state)
     await c.query(
-      "update outbox set state=$2,updated_at=now(),failure=case when $2 in ('FAILED','BOUNCED','SUPPRESSED') then 'Provider reported a delivery issue' end where provider_id=$1",
+      "update outbox set state=$2,updated_at=now(),failure=case when $2 in ('FAILED','COMPLAINT','BOUNCED','SUPPRESSED') then 'Provider reported a delivery issue' end where provider_id=$1",
       [provider, state],
     );
   if (

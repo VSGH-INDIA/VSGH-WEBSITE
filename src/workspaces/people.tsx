@@ -37,7 +37,7 @@ export async function People({
   const senders = (await db.query("select * from service_senders")).rows;
   const status = (
     await db.query(
-      "select (select max(checked) from mail_sync) synced,(select min(created_at) from outbox where state='PENDING') oldest,(select count(*) from outbox where state='PENDING') pending,(select count(*) from outbox where state in ('FAILED','BOUNCED','RECONCILE','SUPPRESSED')) problems,(select updated_at from operations where key='worker') heartbeat,(select published from documents where path='/') release,(select updated_at from operations where key='backup') backup",
+      "select (select max(checked) from mail_sync) synced,(select min(created_at) from outbox where state='PENDING') oldest,(select count(*) from outbox where state='PENDING') pending,(select count(*) from outbox where state in ('FAILED','COMPLAINT','BOUNCED','RECONCILE','SUPPRESSED')) problems,(select updated_at from operations where key='worker') heartbeat,(select published from documents where path='/') release,(select updated_at from operations where key='backup') backup",
     )
   ).rows[0];
   const hidden = (id = "") => (
@@ -189,28 +189,30 @@ export async function People({
               {x.email} · Requested {x.responsibility} {x.proposed} · Approved{" "}
               {x.approved || "—"}
             </p>
-            <form action={accessAction}>
-              {hidden(x.id)}
-              {x.state === "Pending" && (
-                <>
-                  {grant}
-                  {(cms || p.seat) && act("Approve")}
-                  {act("Decline")}
-                </>
-              )}
-              {x.state === "Invited" && !x.seat && act("Resend")}
-              {x.state === "Provisioning" && act("Mark failed")}
-              {x.state === "Failed" && act("Retry")}
-              {[
-                "Pending",
-                "Invited",
-                "Provisioning",
-                "Failed",
-                "Verify",
-              ].includes(x.state) &&
-                !x.seat &&
-                act("Cancel")}
-            </form>
+            {x.expires > new Date() && (
+              <form action={accessAction}>
+                {hidden(x.id)}
+                {x.state === "Pending" && (
+                  <>
+                    {grant}
+                    {(cms || p.seat) && act("Approve")}
+                    {act("Decline")}
+                  </>
+                )}
+                {x.state === "Invited" && !x.seat && act("Resend")}
+                {x.state === "Provisioning" && act("Mark failed")}
+                {x.state === "Failed" && act("Retry")}
+                {[
+                  "Pending",
+                  "Invited",
+                  "Provisioning",
+                  "Failed",
+                  "Verify",
+                ].includes(x.state) &&
+                  !x.seat &&
+                  act("Cancel")}
+              </form>
+            )}
           </details>
         ))}
       </div>
