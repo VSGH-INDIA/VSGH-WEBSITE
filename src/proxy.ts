@@ -1,12 +1,15 @@
+import { configuration } from "@/lib/activation";
 import { publicRelease } from "@/lib/public-release";
 import { NextResponse, type NextRequest } from "next/server";
 import { securityHeaders } from "./lib/security-headers";
 export function proxy(request: NextRequest) {
   if (
-    publicRelease() &&
-    /^\/(admin|mail|employee|portal|api\/auth)(?:\/|$)/i.test(
-      request.nextUrl.pathname,
-    )
+    (/^\/(admin|mail)\/signup\/?$/i.test(request.nextUrl.pathname) &&
+      (process.env.VSGH_WORKSPACES !== "true" || !configuration().identity)) ||
+    (publicRelease() &&
+      /^\/(admin|mail|employee|portal|api\/auth)(?:\/|$)/i.test(
+        request.nextUrl.pathname,
+      ))
   ) {
     return new NextResponse(null, {
       status: 404,
