@@ -20,10 +20,19 @@ if (staging) {
         process.env.VERCEL_AUTOMATION_BYPASS_SECRET),
     "Supply the protected project preview origin and scoped automation credential",
   );
+  const anonymous = await fetch(origin, { redirect: "manual" });
+  // Vercel redirects browser clients to SSO. Inspect the destination without
+  // following it or forwarding any deployment credentials.
+  const location = new URL(anonymous.headers.get("location") || "/", origin);
+  const vercelSSO =
+    origin.endsWith(".vercel.app") &&
+    [302, 307].includes(anonymous.status) &&
+    location.origin === "https://vercel.com" &&
+    location.pathname === "/sso-api";
   assert(
-    [401, 403, 307].includes(
-      (await fetch(origin, { redirect: "manual" })).status,
-    ),
+    [401, 403].includes(anonymous.status) ||
+      vercelSSO ||
+      (privateStage && anonymous.status === 307 && location.origin === origin),
     "Expected deployment protection",
   );
   if (privateStage) headers["x-vsgh-stage"] = process.env.STAGING_ACCESS_TOKEN;
