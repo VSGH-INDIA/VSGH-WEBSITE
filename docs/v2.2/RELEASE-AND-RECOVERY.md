@@ -8,6 +8,12 @@ The reviewed web build was `93c5effe4fb458e5ac01bd1dab0efc7651b3a417`. Through `
 
 Keep the pull request unmerged until the deployment gates pass. Confirm the live alias, preserve a compatible recovery target and hold automatic domain assignment before staging the exact merged revision. Check the production build and data in isolation, then promote only that verified deployment. Keep private inputs and rehearsal receipts outside the public repository.
 
+## Publication checks
+
+The release pass after owner approval updates the development dependency lockfile for Axios and minimatch advisories. An unprovisioned Vercel preview previously failed during page rendering. It now returns a private, non-indexable 503 for missing staging configuration and closes workspace and demo entry points. A 503 is a staging blocker. The preview must have its own durable storage before integrated acceptance.
+
+A read-only recovery comparison used the immutable Vercel deployment below and the live domain. All 51 canonical pages matched on visible text and links. The nine enquiry-only service labels, partner WebP bytes and closed staff and portal paths were checked. This verifies the retained deployment as a recovery target. No alias was switched and the comparison does not demonstrate rebuilding the original projection or restoring production data.
+
 ## Historical reference points
 
 The public alias vsghindia.com reported READY on Vercel deployment `dpl_3dMSAafD3Sjy5H9ePgA1Fwuj8VdN`, source `b598fe80fd90573fac076ecf600249b8b473039c`. Read-only checks on 29 December 2026 verified all 51 canonical pages, closed admin and portal and no enquiry form. Preserve the deployment and VSGH_PUBLIC_RELEASE_20261218. Any nonempty value including false selects that snapshot. Omit the variable entirely on a separate CMS candidate. The authorized historic source reconciled one published partner and one asset, zero drafts. A fresh exact pinned snapshot test was not run because the original protected projection file was unavailable. Regenerating a derivative from the source did not reproduce the pin. Never change the pin to accommodate it.

@@ -3,6 +3,30 @@ import { publicRelease } from "@/lib/public-release";
 import { NextResponse, type NextRequest } from "next/server";
 import { securityHeaders } from "./lib/security-headers";
 export function proxy(request: NextRequest) {
+  // A Git preview can be built before its isolated storage is provisioned.
+  // Never render partial content or infer permission to serve the live snapshot.
+  if (
+    process.env.VERCEL_ENV === "preview" &&
+    !publicRelease() &&
+    !process.env.DATABASE_URL
+  ) {
+    const closed =
+      /^\/(admin|mail|employee|portal|demo|\.well-known|api\/auth)(?:\/|$)/i.test(
+        request.nextUrl.pathname,
+      );
+    return new NextResponse(
+      closed ? null : "This preview is waiting for staging configuration.",
+      {
+        status: closed ? 404 : 503,
+        headers: {
+          "Cache-Control": "private, no-store",
+          "Content-Security-Policy":
+            "default-src 'none'; frame-ancestors 'none'",
+          "X-Robots-Tag": "noindex, nofollow, noarchive",
+        },
+      },
+    );
+  }
   if (
     (/^\/(admin|mail)\/signup\/?$/i.test(request.nextUrl.pathname) &&
       (process.env.VSGH_WORKSPACES !== "true" || !configuration().identity)) ||
