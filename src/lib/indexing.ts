@@ -47,7 +47,15 @@ export function robotsTxtConfig(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/studio", "/admin", "/portal"],
+      disallow: [
+        "/api/",
+        "/studio",
+        "/admin",
+        "/portal",
+        "/mail",
+        "/employee",
+        "/demo",
+      ],
     },
     sitemap: `${SITE_ORIGIN}/sitemap.xml`,
     host: SITE_ORIGIN,

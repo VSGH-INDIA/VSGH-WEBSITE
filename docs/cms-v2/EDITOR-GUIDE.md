@@ -1,5 +1,7 @@
 # Editing and publishing
 
+> Historical 2.0 record. Keep the approved snapshot protected. Use the [2.1 release index](../v2.1/README.md) for current activation, permissions, verification and recovery instructions.
+
 1. Ask the identity administrator to assign your staff role to your provider subject. Sign in at `/admin` using the organization's identity provider and MFA. Initial access requires an operator to run `npm run cms:access -- --subject SUBJECT --role editor --apply` in the correct environment. Use the immutable provider subject.
 2. Open Content and select the homepage at `/`. Edit the hero title, description, image description or featured services. Save the draft. The version number changes. A conflict means another person edited the same version. Reload and reapply your intended changes.
 3. Open **Preview this revision**. Check the actual page and both calls to action at full width, tablet and mobile sizes. Exit preview to return to the content inventory. The preview link works only for your signed-in session.

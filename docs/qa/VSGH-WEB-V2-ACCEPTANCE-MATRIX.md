@@ -1,5 +1,7 @@
 # Website 2.0 acceptance matrix
 
+> Historical 2.0 record. Keep the approved snapshot protected. Use the [2.1 release index](../v2.1/README.md) for current activation, permissions, verification and recovery instructions.
+
 Candidate on codex/vsgh-website-2-0. Baseline 7097aad1852e788b0942d37745c8d63eeb5d3f34. Tests used Node 24, Chromium, loopback PostgreSQL, a signed-token OIDC fixture and a standalone production build. See v2-evidence/verification.json for the exact build and source fingerprint.
 
 | ID        | Expected result                                                                                                              | Verification                 | Actual result and remaining scope                                                                                                                                                                                                                 | Status  |

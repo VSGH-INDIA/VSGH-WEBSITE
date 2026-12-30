@@ -1,0 +1,8 @@
+{
+  "name": "vsgh-local-verification",
+  "private": true,
+  "dependencies": {
+    "embedded-postgres": "19.0.0-beta.20",
+    "oauth2-mock-server": "9.5.0"
+  }
+}

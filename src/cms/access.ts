@@ -1,4 +1,4 @@
-import { publicRelease } from "@/lib/public-release";
+import { configuration } from "@/lib/activation";
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { database } from "@/db/connect";
@@ -10,9 +10,14 @@ export type Role =
   | "publisher"
   | "operator"
   | "auditor";
-export type Actor = { id: string; role: Role };
+export type Actor = {
+  id: string;
+  role: Role;
+  employee?: string;
+  seat?: number;
+};
 export function authSettings() {
-  if (publicRelease()) return null;
+  if (!configuration().identity) return null;
   const {
     AUTH_URL,
     AUTH_SECRET,
@@ -58,7 +63,10 @@ export async function identity() {
   const config = authSettings();
   if (!config) return null;
   const token = (await cookies()).get(
-    (config.secure ? "__Secure-" : "") + "authjs.session-token",
+    (config.secure ? "__Secure-" : "") +
+      (configuration().local && process.env.VSGH_OWNER_DEMO === "1"
+        ? "vsgh22.session-token"
+        : "authjs.session-token"),
   )?.value;
   if (!token) return null;
   const { rows } = await database().query<{
@@ -81,9 +89,20 @@ export function providerId(issuer: string) {
 export async function staff(): Promise<Actor | null> {
   const person = await identity();
   if (!person) return null;
-  const { rows } = await database().query<{ role: Role }>(
-    "SELECT role FROM staff WHERE issuer=$1 AND subject=$2 AND active",
+  const { rows } = await database().query<{
+    role: Role;
+    id: string;
+    seat: number;
+  }>(
+    "SELECT a.id,a.role,s.seat FROM staff a LEFT JOIN principals p using(issuer,subject) LEFT JOIN owner_seats s ON s.principal=p.id AND NOT s.suspended WHERE a.issuer=$1 AND a.subject=$2 AND a.active AND coalesce(p.enabled,true)",
     [authSettings()!.issuer, person.subject],
   );
-  return rows[0] ? { id: person.id, role: rows[0].role } : null;
+  return rows[0]
+    ? {
+        id: person.id,
+        role: rows[0].role,
+        employee: rows[0].id,
+        seat: rows[0].seat,
+      }
+    : null;
 }

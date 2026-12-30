@@ -1,3 +1,4 @@
+import { configuration } from "@/lib/activation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { identity, authSettings } from "@/cms/access";
@@ -13,7 +14,7 @@ export default async function Portal({
 }: {
   searchParams: Promise<{ tenant?: string }>;
 }) {
-  if (process.env.PORTAL_ENABLED !== "true") notFound();
+  if (!configuration().portal) notFound();
   const user = await identity();
   if (!user)
     return (
@@ -27,6 +28,26 @@ export default async function Portal({
   const principal = { ...user, issuer: authSettings()!.issuer },
     accounts = await memberships(principal);
   const tenant = (await searchParams).tenant ?? accounts[0]?.id;
+  if (!accounts.length)
+    return (
+      <main id="main" className="cms-login">
+        <section className="staff-card">
+          <h1>Customer portal</h1>
+          <p>
+            This account has no active customer membership. Sign out and use a
+            customer account to open a project or ticket.
+          </p>
+          <Link
+            href="/api/auth/signout?callbackUrl=%2Fportal"
+            prefetch={false}
+            className="staff-start"
+          >
+            Sign out
+          </Link>{" "}
+          <Link href="/admin">Return to staff dashboard</Link>
+        </section>
+      </main>
+    );
   if (!accounts.some((a) => a.id === tenant)) notFound();
   const p = await portfolio(principal, tenant);
   return (
@@ -68,7 +89,8 @@ export default async function Portal({
               {t.title} · {t.status}
             </h3>
             <p>
-              {t.category} · {t.assigned || "Unassigned"}
+              {t.id} · {t.priority} · {t.category} ·{" "}
+              {t.assigned || "Unassigned"}
             </p>
             {p.messages
               .filter((m) => m.ticket_id === t.id)
@@ -86,7 +108,7 @@ export default async function Portal({
                 </label>
               </PortalForm>
             )}
-            {p.manager && (
+            {p.manager && t.customer_managed && (
               <PortalForm tenant={tenant} action="status" label="Update ticket">
                 <input type="hidden" name="ticket" value={t.id} />
                 <label>
@@ -117,7 +139,11 @@ export default async function Portal({
           <article key={r.id}>
             <h3>{r.title}</h3>
             <p>{r.summary}</p>
-            {p.manager && (
+            <p>
+              {r.stage} · {r.starts} – {r.ends} · {r.milestones.join(" · ")} ·{" "}
+              {r.next_step} {r.completion}
+            </p>
+            {p.manager && r.customer_managed && (
               <PortalForm
                 tenant={tenant}
                 action="handover"
@@ -202,11 +228,15 @@ export default async function Portal({
             <PortalForm
               tenant={tenant}
               action="invite"
-              label="Grant customer access"
+              label="Authorize verified email for 72 hours"
             >
               <label>
-                Approved identity subject
-                <input name="subject" required />
+                Customer name
+                <input name="display" required />
+              </label>
+              <label>
+                Verified email
+                <input type="email" name="email" required />
               </label>
             </PortalForm>
           </>

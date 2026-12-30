@@ -1,0 +1,108 @@
+{
+  "dateIST": "2026-12-22",
+  "application": "6c7edcb476f44bddd2e1d9148b2380265ba1ea81",
+  "environment": "isolated local, synthetic identities and mail capture",
+  "command": "npm run verify:v21",
+  "checks": [
+    "PASS upgrade 006 to current, repeated migration, legacy assignment, file and unverified notification",
+    "Application lockfile has no Sanity packages.",
+    "Verified 51 routes and redirects in local",
+    "All matched files use Prettier code style!",
+    "Test Files  24 passed (24)",
+    "Tests  91 passed (91)",
+    "✓ Compiled successfully in 831ms",
+    "PASS enquiry origin, input, byte limit, receipt, idempotency, queue, provider unavailable, throttling, private export, media and portal access.",
+    "20 passed (9.7s)",
+    "8 passed (3.6s)",
+    "51 routes verified; 6 viewports verified.",
+    "Private export roles and media quarantine, approval, public derivative and withdrawal passed.",
+    "Browser session, MFA-claim gate, preview scope, publish, rollback and role boundaries passed.",
+    "PASS ticket lifecycle, messages, tenant-private handover, renewal, visit, responsive layout and portal axe.",
+    "AC01 verified claims, denied unassigned identity and invited employees",
+    "AC02–04 draft isolation, independent publication, media replacement, service and featuring",
+    "AC05–06 two browser submissions, one replay, two references and two automatically captured intake events. Local only.",
+    "PASS AC07 one reassignment alert for employee B without lead notes",
+    "PASS AC08 staff quarantine, separate release, replacement and withdrawal",
+    "PASS AC08 ticket notifications exclude private triage",
+    "AC07–08 reassignment, old queue denial, conversion, milestone and two-audience support passed",
+    "PASS stale worker detected and recovered",
+    "PASS AC04 service rename, canonical, redirect, sitemap, withdrawal and restore",
+    "AC09–10 A/B/A/B/A, lead and ticket preservation, membership revocation and sign-out passed",
+    "Verified 53 routes and redirects in local",
+    "Verified 53 routes and redirects in local",
+    "Processed 0",
+    "PASS isolated recovery, write, no restored sessions, worker held. Restore and checks ms 1466",
+    "PASS AC06 timed-out provider attempt reused the same key and reconciled one early receipt in 8018 ms"
+  ],
+  "sourceReconciliation": {
+    "sourceDocuments": 1,
+    "matchedAssets": 1,
+    "matchedPublishedPartners": 1,
+    "preservedDrafts": 0,
+    "reviewRequired": 0,
+    "absentFromSource": 0,
+    "codeSeeded": 35
+  },
+  "snapshot": {
+    "pages": 51,
+    "services": 9,
+    "links": 2381,
+    "partnerLogo": true,
+    "onlineIntake": false,
+    "staffAccess": false
+  },
+  "loopbackMetrics": [
+    {
+      "width": 390,
+      "lcp": 148,
+      "cls": 0
+    },
+    {
+      "width": 390,
+      "lcp": 112,
+      "cls": 0
+    },
+    {
+      "width": 390,
+      "lcp": 112,
+      "cls": 0
+    },
+    {
+      "width": 1440,
+      "lcp": 100,
+      "cls": 0
+    },
+    {
+      "width": 1440,
+      "lcp": 100,
+      "cls": 0
+    },
+    {
+      "width": 1440,
+      "lcp": 92,
+      "cls": 0
+    }
+  ],
+  "recovery": {
+    "digest": "77c3b9b6c50f9eb2b2b1a99c2ce5994a0eaa81320eeb772fc5add267602ad11c",
+    "encryptedBytes": 1597138,
+    "matchingManifestsByPath": true,
+    "restoredManifestSHA256": "5185d0066f99f7a9ca259b8ad1d704658bc9c28519606280d551e495eebef43f"
+  },
+  "separatePublicSnapshotChecks": {
+    "getOnly": "PASS live GET only 51 canonical pages. Admin closed: true Enquiry form visible: false",
+    "lighthouseURL": "https://vsghindia.com/",
+    "fetchTime": "2026-12-22T17:22:47.154Z",
+    "scores": {
+      "performance": 0.99,
+      "accessibility": 1,
+      "best-practices": 1,
+      "seo": 1
+    }
+  },
+  "mediaBytes": {
+    "originals": 366922,
+    "derivatives": 144182,
+    "additionalSizes": 44096
+  }
+}

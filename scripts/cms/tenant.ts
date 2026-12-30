@@ -1,3 +1,4 @@
+import { requireWriteTarget } from "./target";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { audit, database, transaction } from "../../src/db/connect";
@@ -10,6 +11,7 @@ const { values } = parseArgs({
   },
 });
 async function run() {
+  if (values.apply) requireWriteTarget("tenant");
   const name = values.name?.trim(),
     subject = values.subject?.trim(),
     issuer = process.env.OIDC_ISSUER;

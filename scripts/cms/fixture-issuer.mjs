@@ -20,6 +20,14 @@ provider.service.on(Events.BeforeTokenSigning, (token) => {
   if (
     ![
       "no-mfa",
+      "administrator",
+      "employee-a",
+      "employee-b",
+      "customer",
+      "outsider",
+      "unassigned",
+      "auditor",
+      "technical-two",
       "editor",
       "operator",
       "business",
@@ -32,8 +40,12 @@ provider.service.on(Events.BeforeTokenSigning, (token) => {
     sub: subject,
     name: "Acceptance " + subject,
     email: subject + "@example.invalid",
+    email_verified: true,
     amr: subject === "no-mfa" ? ["pwd"] : ["pwd", "mfa"],
   });
 });
-await provider.start(54519, "localhost");
+await provider.start(
+  Number(process.env.VSGH_FIXTURE_PORT ?? 54519),
+  "localhost",
+);
 console.log("Loopback test issuer listening");

@@ -28,12 +28,36 @@ export const publishedEntries = cache(async (): Promise<Entry[]> => {
       ...e,
       content: {
         ...e.content,
+        ...(e.content.home
+          ? {
+              home: {
+                ...e.content.home,
+                secondaryPath:
+                  alias.get(e.content.home.secondaryPath) ??
+                  e.content.home.secondaryPath,
+                divisions: e.content.home.divisions.map((d) => ({
+                  ...d,
+                  href: alias.get(d.href) ?? d.href,
+                })),
+                connections: e.content.home.connections.map((d) => ({
+                  ...d,
+                  servicePath: alias.get(d.servicePath) ?? d.servicePath,
+                })),
+                projectPaths: e.content.home.projectPaths.map(
+                  (p) => alias.get(p) ?? p,
+                ),
+              },
+            }
+          : {}),
+        industryPaths: e.content.industryPaths?.map((p) => alias.get(p) ?? p),
         featured: e.content.featured.map((p) => alias.get(p) ?? p),
       },
     }))
     .filter(
       (e) =>
         e.content.listed &&
+        (!e.content.expiresOn ||
+          e.content.expiresOn >= new Date().toISOString().slice(0, 10)) &&
         !["PLANNED", "UNAVAILABLE"].includes(e.content.readiness),
     );
 });

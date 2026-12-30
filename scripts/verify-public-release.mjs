@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-const origin = process.env.PUBLIC_TEST_ORIGIN || "https://vsghindia.com";
-assert(["https://vsghindia.com", "http://127.0.0.1:4271"].includes(origin));
+const origin = process.env.PUBLIC_TEST_ORIGIN || "http://127.0.0.1:4271";
+assert.equal(
+  origin,
+  "http://127.0.0.1:4271",
+  "Snapshot POST checks are local only. Use verify:live for production.",
+);
 const expected = JSON.parse(
   readFileSync(
     new URL("../docs/qa/v2-evidence/local-crawl.json", import.meta.url),

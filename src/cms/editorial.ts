@@ -32,7 +32,7 @@ const grants: Record<Action, string[]> = {
   archive: ["publisher", "administrator"],
 };
 export const permitted = (actor: Actor, action: Action) =>
-  grants[action].includes(actor.role);
+  Boolean(actor.seat) || grants[action].includes(actor.role);
 export async function edit(
   actor: Actor,
   path: string,
@@ -102,20 +102,31 @@ export async function edit(
       if (state !== "IN_REVIEW" || revision.actor === actor.id)
         throw Error("An independent review is required");
       const previous = await c.query(
-        "SELECT actor FROM reviews WHERE document_id=$1 AND version=$2",
+        "SELECT actor,role,approved FROM reviews WHERE document_id=$1 AND version=$2",
         [doc.id, version],
       );
-      if (previous.rows.some((r) => r.actor === actor.id))
+      const reviewRole =
+        action === "reject"
+          ? previous.rows[0]?.role === "technical"
+            ? "business"
+            : "technical"
+          : action;
+      if (
+        previous.rows.some(
+          (r) => r.actor === actor.id || r.role === reviewRole || !r.approved,
+        )
+      )
         throw Error("Two independent reviewers are required");
       await c.query(
-        "INSERT INTO reviews(document_id,version,role,actor,approved,note) VALUES($1,$2,$3,$4,$5,$6)",
+        "INSERT INTO reviews(document_id,version,role,actor,approved,note,reviewer_staff) VALUES($1,$2,$3,$4,$5,$6,$7)",
         [
           doc.id,
           version,
-          actor.role,
+          reviewRole,
           actor.id,
           action !== "reject",
           note.slice(0, 1200),
+          actor.employee ?? null,
         ],
       );
       state =
@@ -126,6 +137,30 @@ export async function edit(
             : "IN_REVIEW";
     } else {
       if (action === "publish" || action === "rollback") {
+        const decisions = await c.query(
+          "select r.role,r.actor,r.approved,r.reviewer_staff,s.active,s.role current_role,s.issuer,exists(select 1 from principals p join owner_seats o on o.principal=p.id where p.enabled and not o.suspended and p.issuer=s.issuer and p.subject=s.subject) as owner from reviews r left join staff s on s.id=r.reviewer_staff where document_id=$1 and version=$2",
+          [doc.id, version],
+        );
+        if (action === "publish" || decisions.rowCount) {
+          if (
+            new Set(decisions.rows.map((r) => r.actor)).size !== 2 ||
+            !["technical", "business"].every((role) =>
+              decisions.rows.some(
+                (r) =>
+                  r.approved &&
+                  r.role === role &&
+                  r.actor !== revision.actor &&
+                  (!actor.employee ||
+                    (r.active &&
+                      (r.current_role === role || r.owner) &&
+                      r.issuer === process.env.OIDC_ISSUER)),
+              ),
+            )
+          )
+            throw Error(
+              "Both reviews must come from active independent technical and business reviewers.",
+            );
+        }
         if (action === "publish" && state !== "APPROVED")
           throw Error("Both reviews required");
         if (
@@ -198,6 +233,22 @@ export async function edit(
               throw Error("Release each linked page first");
           }
         }
+        await c.query("delete from dependencies where document_id=$1", [
+          doc.id,
+        ]);
+        if (doc.kind === "navigation" || doc.kind === "redirect") {
+          const paths =
+            doc.kind === "navigation"
+              ? [...revision.payload.primary, ...revision.payload.footer].map(
+                  (i) => i.href,
+                )
+              : [revision.payload.destination];
+          for (const target of paths)
+            await c.query(
+              "insert into dependencies(document_id,target) select $1,id from published_paths where path=$2 on conflict do nothing",
+              [doc.id, target],
+            );
+        }
         const content = revision.payload as Content;
         if (categories.includes(doc.kind)) {
           validateEntry({ path, kind: doc.kind as Entry["kind"], content });
@@ -242,6 +293,58 @@ export async function edit(
             ).rowCount
           )
             throw Error("Image requires approval");
+          if (
+            content.expiresOn &&
+            content.expiresOn < new Date().toISOString().slice(0, 10)
+          )
+            throw Error(
+              "Content is ineligible. Renew and review expired claims.",
+            );
+          const h = content.home;
+          const targets = [
+            ...content.featured,
+            ...(content.industryPaths ?? []),
+            ...(h
+              ? [
+                  h.secondaryPath,
+                  ...h.divisions.map((d) => d.href),
+                  ...h.connections.map((d) => d.servicePath),
+                  ...h.projectPaths,
+                  ...h.articlePaths,
+                ]
+              : []),
+            ...(content.blocks ?? []).flatMap((b) =>
+              b.type === "links"
+                ? b.links.map((l) => l.href.split(/[?#]/)[0]!)
+                : [],
+            ),
+          ];
+          for (const link of new Set(targets)) {
+            const target = (
+              await c.query(
+                "select d.id,d.kind,r.payload from documents d join published_paths p on p.id=d.id join revisions r on r.document_id=d.id and r.version=d.published where p.path=$1 for share of d",
+                [link],
+              )
+            ).rows[0];
+            if (
+              !target ||
+              target.id === doc.id ||
+              (target.payload.expiresOn &&
+                target.payload.expiresOn <
+                  new Date().toISOString().slice(0, 10)) ||
+              ((content.featured.includes(link) ||
+                h?.connections.some((d) => d.servicePath === link)) &&
+                target.kind !== "service")
+            )
+              throw Error(
+                "Release each linked page first or replace the unavailable link: " +
+                  link,
+              );
+            await c.query(
+              "insert into dependencies(document_id,target) values($1,$2) on conflict do nothing",
+              [doc.id, target.id],
+            );
+          }
           for (const link of content.featured) {
             if (
               !(
@@ -285,10 +388,31 @@ export async function edit(
         state =
           action === "rollback" && draft !== version ? "DRAFT" : "PUBLISHED";
       } else {
+        if (
+          doc.path === "/" ||
+          (await c
+            .query("select 1 from dependencies where target=$1", [doc.id])
+            .then((r) => r.rowCount))
+        )
+          throw Error(
+            "Release each dependent page with updated links before withdrawal. The homepage must stay live.",
+          );
+        await c.query("delete from dependencies where document_id=$1", [
+          doc.id,
+        ]);
         if (doc.path === "settings/site")
           throw Error(
             "Site settings must have a released revision. Publish a replacement.",
           );
+        if (
+          (
+            await c.query(
+              "select 1 from redirects where destination=$1 union all select 1 from documents d join revisions r on d.id=r.document_id and d.published=r.version where d.kind='navigation' and exists(select 1 from jsonb_array_elements((r.payload->'primary')||(r.payload->'footer')) i where i->>'href'=$1)",
+              [doc.path],
+            )
+          ).rowCount
+        )
+          throw Error("Release each dependent menu or redirect first.");
         if (doc.kind === "redirect")
           await c.query("DELETE FROM redirects WHERE source=$1", [
             doc.path.slice("redirect/".length),
@@ -297,7 +421,7 @@ export async function edit(
         state = action === "archive" ? "ARCHIVED" : "UNPUBLISHED";
       }
       await c.query(
-        "INSERT INTO releases(document_id,version,previous,actor,action) VALUES($1,$2,$3,$4,$5)",
+        "WITH r AS (INSERT INTO releases(document_id,version,previous,actor,action) VALUES($1,$2,$3,$4,$5) RETURNING id) INSERT INTO publication_checks(release_id,path) SELECT r.id,d.path FROM r JOIN documents d ON d.id=$1",
         [doc.id, published, doc.published, actor.id, action],
       );
     }

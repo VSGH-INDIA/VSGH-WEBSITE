@@ -60,13 +60,17 @@ function serverPartner(): string {
   return "";
 }
 
-export function ContactEnquiryForm() {
+export function ContactEnquiryForm({
+  sourcePath,
+  sourceTitle,
+  portal,
+}: { sourcePath?: string; sourceTitle?: string; portal?: boolean } = {}) {
   const requestKey = useRef<string | null>(null);
   const [project, setProject] = useState({
     city: "",
     phone: "",
     facility: "",
-    service: "",
+    service: sourceTitle?.slice(0, 100) ?? "",
     scale: "",
     sites: "",
     installation: "",
@@ -130,6 +134,7 @@ export function ContactEnquiryForm() {
     requestKey.current ??= crypto.randomUUID();
     const payload = {
       requestKey: requestKey.current,
+      sourcePath,
       ...(enquiryType.startsWith("network-") ||
       [
         "enterprise-wireless",
@@ -163,7 +168,10 @@ export function ContactEnquiryForm() {
         reference?: string;
         error?: string;
       } | null;
-      if (!response.ok || !result?.ok) {
+      if (!response.ok || !result?.ok || !result.reference) {
+        setTurnstileToken("");
+        if (turnstileWidget.current)
+          window.turnstile?.reset(turnstileWidget.current);
         setStatus("error");
         setMessage(
           result?.error ??
@@ -182,6 +190,9 @@ export function ContactEnquiryForm() {
       );
       track("contact_enquiry_submitted", { enquiryType });
     } catch {
+      setTurnstileToken("");
+      if (turnstileWidget.current)
+        window.turnstile?.reset(turnstileWidget.current);
       setStatus("error");
       setMessage("We could not send your enquiry. Please try again later.");
     }
@@ -200,13 +211,17 @@ export function ContactEnquiryForm() {
           className="text-balance"
           id="enquiry-heading"
         >
-          Discuss a programme with VSGH.
+          {ENQUIRY_TYPE_LABELS[enquiryType]}
         </Heading>
         <Text className="text-muted">
           Share only public business context. Do not send confidential technical
           data, drawings, export-controlled information, or personal data beyond
           what is needed for this enquiry.
         </Text>
+        {sourceTitle && <p>Requested page · {sourceTitle}</p>}
+        {portal && enquiryType === "technical-support" && (
+          <a href="/portal">Existing customer? Open your support workspace</a>
+        )}
         {partner ? (
           <Text size="small" className="text-[#9fb7cf]">
             This enquiry includes public context from a Global Programmes
@@ -220,7 +235,6 @@ export function ContactEnquiryForm() {
           if (startedAt.current === null) startedAt.current = Date.now();
         }}
         onSubmit={submit}
-        noValidate
       >
         <div className="grid gap-5 md:grid-cols-2">
           <label className="grid gap-2 text-sm font-medium">
@@ -407,6 +421,31 @@ export function ContactEnquiryForm() {
           >
             Submit enquiry
           </Button>
+          {(status === "success" || status === "error") && (
+            <button
+              type="button"
+              onClick={() => {
+                requestKey.current = null;
+                startedAt.current = Date.now();
+                setStatus("idle");
+                setMessage("");
+                if (status === "success")
+                  setProject({
+                    ...project,
+                    city: "",
+                    phone: "",
+                    facility: "",
+                    scale: "",
+                    sites: "",
+                    installation: "",
+                    timeline: "",
+                    service: sourceTitle?.slice(0, 100) ?? "",
+                  });
+              }}
+            >
+              Start a new enquiry
+            </button>
+          )}
           <p
             aria-live="polite"
             role={status === "error" ? "alert" : undefined}

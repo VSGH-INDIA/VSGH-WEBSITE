@@ -1,3 +1,5 @@
+import { notice } from "@/workspaces/notices";
+import { enabled } from "@/workspaces/registry";
 import { databaseLimit } from "@/cms/enquiries";
 
 import { createHash, randomUUID } from "node:crypto";
@@ -101,65 +103,61 @@ function cleanHeader(value: string): string {
   return value.replace(/[\r\n\u0000]/g, " ").trim();
 }
 
-function cleanMessage(value: string): string {
-  return value
-    .replace(/\u0000/g, "")
-    .replace(/\r\n/g, "\n")
-    .trim();
+import { configuration } from "./activation";
+import type { Notification } from "@/cms/enquiries";
+export function renderNotification(enquiry: ContactEnquiry, job: Notification) {
+  const config = configuration();
+  if (enabled()) return notice(enquiry, job);
+  const category =
+    job.kind === "TICKET"
+      ? "Ticket update"
+      : job.kind === "ASSIGNMENT"
+        ? "Lead assigned"
+        : ENQUIRY_TYPE_LABELS[enquiry.enquiryType as EnquiryType];
+  const link =
+    process.env.AUTH_URL +
+    (job.kind === "TICKET" ? "/admin/support?id=" : "/admin/enquiries?id=") +
+    job.reference;
+  const reply =
+    job.kind === "INTAKE" &&
+    config.production &&
+    process.env.ALLOW_CUSTOMER_REPLY === "true" &&
+    /^[^\s@<>]+@[^\s@<>]+$/.test(enquiry.email) &&
+    enquiry.email.toLowerCase() !== job.recipient.toLowerCase() &&
+    enquiry.email.toLowerCase() !==
+      process.env.CONTACT_FROM_EMAIL?.toLowerCase();
+  return {
+    from:
+      "VSGH <" +
+      (config.local
+        ? "sender@example.invalid"
+        : process.env.CONTACT_FROM_EMAIL) +
+      ">",
+    to: [job.recipient],
+    ...(reply ? { replyTo: enquiry.email } : {}),
+    subject: "[VSGH] " + cleanHeader(category) + " · " + job.reference,
+    text: [
+      category,
+      job.title && cleanHeader(job.title),
+      "Reference " + job.reference,
+      "Sign in to review " + link,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  };
 }
-
-function contactConfiguration():
-  { to: string; from: string; apiKey: string } | undefined {
-  const to = process.env.CONTACT_TO_EMAIL;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  const apiKey = process.env.RESEND_API_KEY;
-  if (
-    process.env.CONTACT_EMAIL_PROVIDER !== "resend" ||
-    !to ||
-    !from ||
-    !apiKey
-  ) {
-    return undefined;
-  }
-  return { to, from, apiKey };
-}
-
 export async function deliverContactEnquiry(
   enquiry: ContactEnquiry,
   idempotencyKey: string,
-): Promise<{ ok: true } | { ok: false; reason: "unconfigured" | "failed" }> {
-  const configuration = contactConfiguration();
-  if (!configuration) return { ok: false, reason: "unconfigured" };
-  const resend = new Resend(configuration.apiKey);
-  const category = ENQUIRY_TYPE_LABELS[enquiry.enquiryType as EnquiryType];
-  const { error } = await resend.emails.send(
-    {
-      from: configuration.from,
-      to: [configuration.to],
-      replyTo: enquiry.email,
-      subject: `[VSGH enquiry] ${cleanHeader(category)}`,
-      text: [
-        `Name: ${cleanHeader(enquiry.name)}`,
-        `Organisation: ${cleanHeader(enquiry.organization)}`,
-        `Work email: ${cleanHeader(enquiry.email)}`,
-        `Country / region: ${cleanHeader(enquiry.country || "Not supplied")}`,
-        `Enquiry type: ${cleanHeader(category)}`,
-        `Partner profile: ${cleanHeader(enquiry.partner || "Not supplied")}`,
-        "",
-        ...(enquiry.project
-          ? Object.entries(enquiry.project)
-              .filter(([, v]) => v)
-              .map(([k, v]) => k + ": " + cleanHeader(v))
-          : []),
-        "Message:",
-        cleanMessage(enquiry.message),
-      ].join("\n"),
-    },
-    { idempotencyKey },
-  );
-  return error ? { ok: false, reason: "failed" } : { ok: true };
+  job: Notification,
+) {
+  const config = configuration();
+  if (!config.mail || !job.recipient) return { ok: false };
+  const { data, error } = await new Resend(
+    process.env.RESEND_API_KEY,
+  ).emails.send(renderNotification(enquiry, job), { idempotencyKey });
+  return { ok: !error && !!data?.id, id: data?.id };
 }
-
 export function contactRequestId(): string {
   return randomUUID();
 }

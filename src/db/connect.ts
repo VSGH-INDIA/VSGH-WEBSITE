@@ -2,12 +2,20 @@ import { Pool, type PoolClient } from "pg";
 let singleton: Pool | undefined;
 export function database() {
   if (!process.env.DATABASE_URL) throw Error("Database unavailable");
-  return (singleton ??= new Pool({
+  if (singleton) return singleton;
+  singleton = new Pool({
     connectionString: process.env.DATABASE_URL,
     max: 4,
     connectionTimeoutMillis: 4000,
     idleTimeoutMillis: 10000,
-  }));
+  });
+  // pg removes idle clients on disconnect. Do not log the client or connection options.
+  singleton.on("error", () =>
+    console.error(
+      "Database connection interrupted. The pool will reconnect on demand.",
+    ),
+  );
+  return singleton;
 }
 export async function transaction<T>(work: (client: PoolClient) => Promise<T>) {
   const client = await database().connect();

@@ -1,7 +1,9 @@
+import { requireWriteTarget } from "./target";
 import { readFile, readdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { database, transaction } from "../../src/db/connect";
 async function run() {
+  requireWriteTarget("migrate");
   await transaction(async (c) => {
     await c.query("SELECT pg_advisory_xact_lock(628740)");
     await c.query(

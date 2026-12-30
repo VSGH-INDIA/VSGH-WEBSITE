@@ -1,3 +1,6 @@
+import { jwtVerify, createRemoteJWKSet } from "jose";
+import { configuration } from "@/lib/activation";
+import { admit } from "@/cms/directory";
 import { Auth } from "@auth/core";
 import PostgresAdapter from "@auth/pg-adapter";
 import { authSettings, providerId } from "@/cms/access";
@@ -14,6 +17,31 @@ async function handler(request: Request) {
   );
   const res = await Auth(canonical, {
     basePath: "/api/auth",
+    ...(configuration().local && process.env.VSGH_OWNER_DEMO === "1"
+      ? {
+          cookies: Object.fromEntries(
+            Object.entries({
+              sessionToken: "session-token",
+              callbackUrl: "callback-url",
+              csrfToken: "csrf-token",
+              pkceCodeVerifier: "pkce",
+              state: "state",
+              nonce: "nonce",
+            }).map(([k, n]) => [
+              k,
+              {
+                name: "vsgh22." + n,
+                options: {
+                  path: "/",
+                  httpOnly: true,
+                  sameSite: "lax",
+                  secure: false,
+                },
+              },
+            ]),
+          ),
+        }
+      : {}),
     secret: config.secret,
     trustHost: true,
     useSecureCookies: config.secure,
@@ -41,18 +69,55 @@ async function handler(request: Request) {
       },
     ],
     callbacks: {
-      async signIn({ profile }) {
+      async signIn({ profile, account }) {
+        if (!account?.id_token) return false;
+        try {
+          const discovery = await fetch(
+            config.issuer.replace(/\/$/, "") +
+              "/.well-known/openid-configuration",
+            { redirect: "error", signal: AbortSignal.timeout(5000) },
+          );
+          const meta = await discovery.json();
+          if (
+            meta.issuer !== config.issuer ||
+            new URL(meta.jwks_uri).protocol !== "https:"
+          )
+            return false;
+          const { payload } = await jwtVerify(
+            account.id_token,
+            createRemoteJWKSet(new URL(meta.jwks_uri)),
+            {
+              issuer: config.issuer,
+              audience: config.clientId,
+              algorithms: ["RS256", "ES256", "PS256"],
+              requiredClaims: ["sub", "iat", "exp", "amr"],
+            },
+          );
+          if (
+            !payload.sub ||
+            payload.sub !== account.providerAccountId ||
+            payload.sub !== profile?.sub ||
+            !Array.isArray(payload.amr) ||
+            !payload.amr.includes("mfa") ||
+            (payload.azp && payload.azp !== config.clientId)
+          )
+            return false;
+        } catch {
+          return false;
+        }
+
         if (
           !profile?.sub ||
           !Array.isArray(profile.amr) ||
           !profile.amr.includes("mfa")
         )
           return false;
-        const { rowCount } = await database().query(
-          "SELECT 1 FROM staff WHERE issuer=$1 AND subject=$2 AND active UNION ALL SELECT 1 FROM memberships WHERE issuer=$1 AND subject=$2",
-          [config.issuer, profile.sub],
+        return admit(
+          config.issuer,
+          profile.sub,
+          typeof profile.email === "string" ? profile.email : undefined,
+          profile.email_verified === true,
         );
-        return Boolean(rowCount);
       },
     },
   });

@@ -1,5 +1,7 @@
 # Content migration and release recovery
 
+> Historical 2.0 record. Keep the approved snapshot protected. Use the [2.1 release index](../v2.1/README.md) for current activation, permissions, verification and recovery instructions.
+
 The development snapshot from the authenticated production dataset export contains one published partner, one image and zero drafts. The application also supplied 35 code-backed baseline revisions. The former homepage is preserved as an archived revision. Evidence records normalized partner parity and source-byte checksums. The private source archive lives outside Git.
 
 1. Record the source project, dataset, time, revision and baseline commit. Use an authorized export credential and the archived CLI to export the dataset with assets to restricted storage. Restrict the directory and archive to the operator. Keep an independent backup and document its custodian.

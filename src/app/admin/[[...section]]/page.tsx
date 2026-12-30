@@ -1,9 +1,18 @@
+import { Shell, type Item } from "@/workspaces/shell";
+import { Overview } from "@/workspaces/overview";
+import { enabled } from "@/workspaces/registry";
+import { workspace } from "@/workspaces/permissions";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { authSettings, identity, staff } from "@/cms/access";
 import { actions, permitted } from "@/cms/editorial";
 import { categories, readiness } from "@/cms/model";
-import { database, audit, transaction } from "@/db/connect";
+import Image from "next/image";
+import { footerCopy } from "@/cms/navigation";
+import { homeControls } from "@/content/home-controls";
+import { Workspace, operations } from "@/components/admin/operations";
+import { configuration } from "@/lib/activation";
+import { database } from "@/db/connect";
 import { Editor, AdminForm } from "@/components/admin/forms";
 import { preview, exitPreview } from "@/cms/preview";
 import { NetworkPage } from "@/components/networking/network-page";
@@ -34,10 +43,14 @@ const sections: Record<string, string> = {
   dashboard: "Dashboard",
   content: "Website",
   homepage: "Homepage",
-  services: "Networking",
+  services: "Services",
   divisions: "Business divisions",
   industries: "Industries",
-  projects: "Projects",
+  projects: "Case studies",
+  customers: "Customers",
+  work: "Projects",
+  support: "Support",
+  notifications: "Notifications",
   partners: "Partners",
   insights: "Insights",
   careers: "Careers",
@@ -73,29 +86,100 @@ export default async function Admin({
     section = segments[0] ?? "dashboard",
     q = await searchParams;
   if (segments.length > 1) notFound();
+  const demo = configuration().local && process.env.VSGH_OWNER_DEMO === "1";
   if (section === "login")
     return (
-      <main id="main" className="cms-login">
-        <p>VSGH India Pvt Ltd</p>
-        <h1>Staff sign-in</h1>
-        {authSettings() ? (
-          <Link prefetch={false} href="/api/auth/signin?callbackUrl=%2Fadmin">
-            Continue with company sign-in
-          </Link>
-        ) : (
-          <p>Company sign-in is unavailable. Contact the site administrator.</p>
-        )}
+      <main id="main" className={enabled() ? "v22 entrance" : "cms-login"}>
+        <section className={enabled() ? "panel" : "staff-card"}>
+          <strong>
+            VSGH INDIA &nbsp; / &nbsp; {demo ? "LOCAL DEMO" : "STAFF"}
+          </strong>
+          <h1>Staff sign-in</h1>
+          {enabled() && <h2>VSGH CMS</h2>}
+          {demo ? (
+            <p>
+              On the next screen choose <b>VSGH single sign-on</b>, then{" "}
+              <b>Leela Rao · Owner</b>. This Mac simulates MFA and captures
+              messages locally. Use fictional details only.
+            </p>
+          ) : (
+            <p>
+              Use your named company account and complete multi-factor
+              authentication. If your session expired, sign in again. For
+              recovery or an access denial, ask a second administrator to check
+              your invitation and role.
+            </p>
+          )}
+          {authSettings() ? (
+            <Link
+              prefetch={false}
+              className={enabled() ? "primary" : "staff-start"}
+              href={
+                "/api/auth/signin?callbackUrl=" +
+                encodeURIComponent(
+                  q.lead && /^[a-f0-9-]{36}$/.test(q.lead)
+                    ? "/admin/enquiries?id=" + q.lead
+                    : q.ticket && /^[a-f0-9-]{36}$/.test(q.ticket)
+                      ? "/admin/support?id=" + q.ticket
+                      : "/admin",
+                )
+              }
+            >
+              Continue with company sign-in
+            </Link>
+          ) : (
+            <p>
+              Company sign-in is unavailable. Contact the site administrator.
+            </p>
+          )}
+          {enabled() && (
+            <>
+              <Link prefetch={false} href="/admin/signup">
+                Request CMS access or activate invitation
+              </Link>
+              <Link prefetch={false} href="/mail/login">
+                Looking for company mail?
+              </Link>
+            </>
+          )}
+          {demo && (
+            <p className="demo-tools">
+              <a href="/demo" target="_blank" rel="noopener">
+                12-step guide
+              </a>
+              <Link prefetch={false} href="/demo/inbox">
+                Local inbox
+              </Link>
+              <Link prefetch={false} href="/portal">
+                Customer portal
+              </Link>
+              <Link href="/">Public site</Link>
+            </p>
+          )}
+        </section>
       </main>
     );
   const actor = await staff();
-  if (!actor) redirect("/admin/login");
+  if (!actor)
+    redirect(
+      "/admin/login" +
+        (q.id &&
+        /^[a-f0-9-]{36}$/.test(q.id) &&
+        ["support", "enquiries"].includes(section)
+          ? "?" + (section === "support" ? "ticket" : "lead") + "=" + q.id
+          : ""),
+    );
+  const person = await workspace();
   const editorial = !["operator", "auditor"].includes(actor.role);
   const allowed = (s: string) =>
     s === "dashboard" ||
-    (s === "users" && actor.role === "administrator") ||
-    (s === "enquiries" && ["administrator", "operator"].includes(actor.role)) ||
-    (s === "audit" && ["administrator", "auditor"].includes(actor.role)) ||
-    (editorial && !["users", "enquiries", "audit"].includes(s));
+    (operations.includes(s)
+      ? actor.role === "administrator" ||
+        (actor.role === "operator" &&
+          ["enquiries", "work", "support"].includes(s))
+      : s === "audit"
+        ? ["administrator", "auditor"].includes(actor.role)
+        : editorial);
   if (
     !allowed(section) ||
     !(section in sections || section === "preview" || section === "edit")
@@ -217,23 +301,51 @@ export default async function Admin({
     );
     if (!doc) notFound();
     const history = await db.query(
-      "SELECT r.version,r.actor,r.created_at,ARRAY(SELECT key FROM jsonb_object_keys(r.payload) AS key WHERE r.payload->key IS DISTINCT FROM previous.payload->key) changed FROM revisions r LEFT JOIN revisions previous ON previous.document_id=r.document_id AND previous.version=r.version-1 WHERE r.document_id=$1 ORDER BY r.version DESC",
+      "SELECT r.version,r.actor,r.created_at,r.payload,coalesce((select name from users where id::text=r.actor),r.actor) editor,ARRAY(SELECT key FROM jsonb_object_keys(r.payload) AS key WHERE r.payload->key IS DISTINCT FROM previous.payload->key) changed FROM revisions r LEFT JOIN revisions previous ON previous.document_id=r.document_id AND previous.version=r.version-1 WHERE r.document_id=$1 ORDER BY r.version DESC",
       [doc.id],
     );
     const reviews = await db.query(
-      "SELECT role,approved,note,version FROM reviews WHERE document_id=$1 ORDER BY version DESC,role",
+      "SELECT actor,role,approved,note,version FROM reviews WHERE document_id=$1 ORDER BY version DESC,role",
       [doc.id],
     );
     const releases = await db.query(
-      "SELECT version,action,created_at FROM releases WHERE document_id=$1 ORDER BY created_at DESC",
+      "SELECT l.id,l.version,l.action,l.created_at,p.refreshed_at,p.release_id FROM releases l left join publication_checks p on p.release_id=l.id WHERE l.document_id=$1 ORDER BY l.created_at DESC",
       [doc.id],
     );
     const media = await db.query(
-        "SELECT id FROM media WHERE status='APPROVED'",
+        "SELECT id,name,alt FROM media WHERE status='APPROVED'",
       ),
       services = await db.query(
-        "SELECT path FROM documents WHERE kind='service'",
+        "SELECT d.path,d.kind,coalesce(r.payload->>'title',d.path) title FROM documents d join revisions r on d.id=r.document_id and d.published=r.version where d.path like '/%' order by title",
       );
+    const pages = (kind: string) =>
+      services.rows.filter((r) => r.kind === kind).map((r) => r.path);
+    const reviewers = await db.query(
+      "select role,display_name from staff where active and issuer=$1 and role in ('technical','business') order by role",
+      [process.env.OIDC_ISSUER],
+    );
+    const nextDecision =
+      doc.state === "IN_REVIEW"
+        ? "Awaiting " +
+          ["technical", "business"]
+            .filter(
+              (role) =>
+                !reviews.rows.some(
+                  (r) =>
+                    r.role === role && r.version === doc.draft && r.approved,
+                ),
+            )
+            .join(" and ") +
+          " approval"
+        : doc.state === "APPROVED"
+          ? "An administrator or publisher can now release this version."
+          : doc.state === "PUBLISHED"
+            ? "Check the public page in a signed-out window."
+            : doc.state === "DRAFT" &&
+                !reviews.rows.some((r) => r.version === doc.draft)
+              ? "Preview, then submit for independent review."
+              : "Save a new draft before requesting review.";
+    const live = history.rows.find((r) => r.version === doc.published);
     body = (
       <>
         <h1>{doc.payload.title ?? doc.payload.headline ?? doc.path}</h1>
@@ -241,6 +353,7 @@ export default async function Admin({
           {doc.path} · {doc.state} · Draft {doc.draft} · Published{" "}
           {doc.published ?? "none"}
         </p>
+        <p>{nextDecision}</p>
         {(categories.includes(doc.kind) ||
           ["corporate", "partner", "article", "vacancy"].includes(
             doc.kind,
@@ -258,6 +371,53 @@ export default async function Admin({
             <p>{doc.payload.description}</p>
           </details>
         )}
+        <p>
+          Last edit · {history.rows[0]?.editor} ·{" "}
+          {history.rows[0]?.created_at.toISOString()}
+        </p>
+        <p>
+          Reviewers ·{" "}
+          {reviewers.rows
+            .map((r) => r.role + " – " + (r.display_name ?? "Awaiting sign-in"))
+            .join(" · ") || "Invite a technical and business reviewer"}
+        </p>
+        {doc.kind === "service" && permitted(actor, "save") && (
+          <details>
+            <summary>Duplicate as draft</summary>
+            <AdminForm label="Duplicate service">
+              <input name="action" type="hidden" value="duplicate" />
+              <input name="id" type="hidden" value={doc.id} />
+              <label>
+                New slug
+                <input required name="slug" pattern="[a-z0-9-]+" />
+              </label>
+            </AdminForm>
+          </details>
+        )}
+        {live && (
+          <details>
+            <summary>Compare live and draft</summary>
+            {Object.keys(doc.payload)
+              .filter(
+                (k) =>
+                  JSON.stringify(doc.payload[k]) !==
+                  JSON.stringify(live.payload[k]),
+              )
+              .map((k) => (
+                <p key={k}>
+                  <strong>{k}</strong> ·{" "}
+                  {typeof doc.payload[k] === "object"
+                    ? "Changed list or section"
+                    : String(live.payload[k] ?? "empty") +
+                      " → " +
+                      String(doc.payload[k])}
+                </p>
+              ))}
+            {doc.path.startsWith("/") && (
+              <Link href={doc.path}>Check live page</Link>
+            )}
+          </details>
+        )}
         <Editor
           key={doc.id + ":" + doc.draft + ":" + doc.state}
           path={doc.path}
@@ -266,14 +426,56 @@ export default async function Admin({
             categories.includes(doc.kind)
               ? {
                   ...doc.payload,
+                  focusX: doc.payload.focusX ?? 72,
+                  focusY: doc.payload.focusY ?? 50,
+                  ...(doc.kind === "homepage"
+                    ? { home: doc.payload.home ?? homeControls }
+                    : {}),
+                  ...(["homepage", "service"].includes(doc.kind)
+                    ? { industryPaths: doc.payload.industryPaths ?? [] }
+                    : {}),
+                  ...(doc.kind === "service"
+                    ? { expiresOn: doc.payload.expiresOn ?? "" }
+                    : {}),
                   ...(["service", "industry", "project"].includes(doc.kind)
                     ? { canonicalPath: doc.payload.canonicalPath ?? doc.path }
                     : {}),
                   blocks: doc.payload.blocks ?? [],
                 }
-              : doc.payload
+              : doc.kind === "navigation"
+                ? { ...footerCopy, ...doc.payload }
+                : doc.payload
           }
-          allowed={actions.filter((a) => permitted(actor, a))}
+          allowed={actions.filter((a) => {
+            if (!permitted(actor, a)) return false;
+            if (a === "submit")
+              return (
+                doc.state === "DRAFT" &&
+                !reviews.rows.some((r) => r.version === doc.draft)
+              );
+            if (["reject", "technical", "business"].includes(a))
+              return (
+                doc.state === "IN_REVIEW" &&
+                history.rows[0]?.actor !== actor.id &&
+                !reviews.rows.some(
+                  (r) =>
+                    r.version === doc.draft &&
+                    (r.actor === actor.id || r.role === a),
+                )
+              );
+            if (a === "publish") return doc.state === "APPROVED";
+            if (a === "rollback")
+              return releases.rows.some(
+                (r) => r.version && r.version !== doc.published,
+              );
+            if (a === "unpublish" || a === "archive")
+              return (
+                doc.path !== "/" &&
+                doc.path !== "settings/site" &&
+                (a === "archive" ? doc.state !== "ARCHIVED" : !!doc.published)
+              );
+            return true;
+          })}
           choices={{
             src: ["", ...media.rows.map((m) => "/media/" + m.id)],
             readiness: [...readiness],
@@ -292,7 +494,32 @@ export default async function Admin({
               "projects",
               "insights",
             ],
-            featured: services.rows.map((x) => x.path),
+            featured: pages("service"),
+            servicePath: pages("service"),
+            industryPaths: pages("industry"),
+            projectPaths: pages("project"),
+            articlePaths: pages("article"),
+            secondaryPath: services.rows.map((r) => r.path),
+            href: services.rows.map((r) => r.path),
+            versions: history.rows.map((r) => String(r.version)),
+            ...Object.fromEntries(
+              history.rows.map((r) => [
+                "version:" + r.version,
+                [r.created_at.toISOString().slice(0, 10) + " · " + r.editor],
+              ]),
+            ),
+            ...Object.fromEntries(
+              services.rows.map((r) => [
+                "label:" + r.path,
+                [r.title + " · " + r.path],
+              ]),
+            ),
+            ...Object.fromEntries(
+              media.rows.map((m) => [
+                "label:/media/" + m.id,
+                [m.name + " · " + m.alt],
+              ]),
+            ),
           }}
         />
         <h2>Review decisions</h2>
@@ -307,16 +534,42 @@ export default async function Admin({
         ) : (
           <p>No reviews recorded.</p>
         )}
-        <h2>Revision history</h2>
+        <h2 id="history">Version history</h2>
+        {releases.rows.some((r) => r.release_id && !r.refreshed_at) &&
+          permitted(actor, "publish") && (
+            <AdminForm label="Retry refresh">
+              <input type="hidden" name="action" value="refresh" />
+              <input type="hidden" name="path" value={doc.path} />
+            </AdminForm>
+          )}
         {history.rows.map((r) => (
-          <p key={r.version}>
-            Revision {r.version} · {r.created_at.toISOString()} ·{" "}
-            {r.changed.join(", ")}
-          </p>
+          <article key={r.version}>
+            <strong>{r.editor}</strong> · Revision {r.version} ·{" "}
+            {r.created_at.toISOString()} · {r.changed.join(", ")} ·{" "}
+            {r.payload.title} · {r.payload.summary}
+            {r.payload.image && categories.includes(doc.kind) && (
+              <Image
+                unoptimized
+                src={r.payload.image}
+                alt={r.payload.alt}
+                width={180}
+                height={100}
+              />
+            )}
+            {categories.includes(doc.kind) && (
+              <form action={preview}>
+                <input type="hidden" name="path" value={doc.path} />
+                <input name="version" type="hidden" value={r.version} />
+                <button>Preview revision {r.version}</button>
+              </form>
+            )}
+          </article>
         ))}
         <h2>Releases</h2>
         {releases.rows.map((r, i) => (
           <p key={i}>
+            {r.id} ·{" "}
+            {r.release_id && !r.refreshed_at ? "Refresh pending" : "Released"} ·{" "}
             {r.action} · revision {r.version ?? "withdrawn"} ·{" "}
             {r.created_at.toISOString()}
           </p>
@@ -338,13 +591,6 @@ export default async function Admin({
           )
         ).rows
       : [];
-    const inbox = allowed("enquiries")
-      ? (
-          await db.query(
-            "SELECT category,status,created_at FROM enquiries ORDER BY created_at DESC LIMIT 5",
-          )
-        ).rows
-      : [];
     const counts = editorial
       ? (
           await db.query(
@@ -354,13 +600,47 @@ export default async function Admin({
       : [];
     body = (
       <>
-        <h1>Website administration</h1>
-        <p>Signed in as {actor.role}.</p>
-        {counts.map((r) => (
-          <p key={r.state}>
-            {r.state} · {r.count}
-          </p>
-        ))}
+        {!(person && allowed("enquiries")) && (
+          <>
+            <h1>Website administration</h1>
+            <p>
+              Signed in as {actor.role} · {configuration().mode}
+            </p>
+          </>
+        )}
+        <div className="work-links">
+          {editorial && (
+            <>
+              {permitted(actor, "save") && (
+                <>
+                  <Link href="/admin/edit?path=%2F">Edit homepage</Link>
+                  <Link href="/admin/services?create=1#new-service">
+                    Add service
+                  </Link>
+                  <Link href="/admin/media">Upload media</Link>
+                </>
+              )}
+              <Link href="/admin/content?state=IN_REVIEW">Review changes</Link>
+              <Link href="/admin/edit?path=%2F#history">Version history</Link>
+            </>
+          )}
+          {allowed("enquiries") && (
+            <>
+              <Link href="/admin/enquiries">Open enquiries</Link>
+              <Link href="/admin/work">Projects</Link>
+              <Link href="/admin/support">Support</Link>
+            </>
+          )}
+        </div>
+        {editorial && (
+          <div className="cms-counts">
+            {counts.map((r) => (
+              <Link href={"/admin/content?state=" + r.state} key={r.state}>
+                {r.state.replaceAll("_", " ").toLowerCase()} · {r.count}
+              </Link>
+            ))}
+          </div>
+        )}
         {editorial && (
           <>
             <h2>Review and publishing</h2>
@@ -387,29 +667,7 @@ export default async function Admin({
             ))}
           </>
         )}
-        {allowed("enquiries") && (
-          <>
-            <h2>Recent enquiries</h2>
-            {inbox.map((e, i) => (
-              <p key={i}>
-                {e.category} · {e.status} ·{" "}
-                {e.created_at.toISOString().slice(0, 10)}
-              </p>
-            ))}
-          </>
-        )}
-        {allowed("enquiries") && (
-          <Link href="/admin/enquiries">
-            {
-              (
-                await db.query(
-                  "SELECT count(*) FROM enquiries WHERE status='NEW'",
-                )
-              ).rows[0].count
-            }{" "}
-            new enquiries
-          </Link>
-        )}
+        {allowed("enquiries") && <Workspace page="dashboard" a={actor} q={q} />}
       </>
     );
   } else if (section === "audit") {
@@ -427,50 +685,9 @@ export default async function Admin({
         {!events.rowCount && <p>No recorded events.</p>}
       </>
     );
-  } else if (section === "users") {
-    const users = await db.query(
-      "SELECT subject,role,active FROM staff WHERE issuer=$1 ORDER BY subject",
-      [process.env.OIDC_ISSUER],
-    );
-    body = (
-      <>
-        <h1>Staff access</h1>
-        {users.rows.map((u) => (
-          <p key={u.subject}>
-            {u.subject} · {u.role} · {u.active ? "Active" : "Revoked"}
-          </p>
-        ))}
-        <AdminForm>
-          <input type="hidden" name="action" value="staff" />
-          <label>
-            Approved identity provider subject
-            <input name="subject" required />
-          </label>
-          <label>
-            Role
-            <select name="role">
-              {[
-                "editor",
-                "technical",
-                "business",
-                "publisher",
-                "operator",
-                "auditor",
-                "administrator",
-              ].map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <input type="checkbox" name="active" defaultChecked /> Active
-          </label>
-        </AdminForm>
-      </>
-    );
   } else if (section === "media") {
     const records = await db.query(
-      "SELECT id,name,status,rights,alt FROM media WHERE (name ILIKE $1 OR alt ILIKE $1) AND ($2='' OR status=$2) ORDER BY created_at DESC LIMIT 100",
+      "SELECT id,name,status,rights,alt,width,height,array(select distinct d.path from documents d join revisions r on r.document_id=d.id where position('/media/'||media.id in r.payload::text)>0) uses FROM media WHERE (name ILIKE $1 OR alt ILIKE $1) AND ($2='' OR status=$2) ORDER BY created_at DESC LIMIT 100",
       ["%" + (q.find ?? "").slice(0, 100) + "%", q.state ?? ""],
     );
     body = (
@@ -514,193 +731,103 @@ export default async function Admin({
             </label>
           </AdminForm>
         )}
-        {records.rows.map((m) => (
-          <article key={m.id}>
-            <h2>{m.name}</h2>
-            <p>
-              {m.status} · {m.alt} · {m.rights}
-            </p>
-            {m.status === "QUARANTINED" && permitted(actor, "save") && (
-              <details>
-                <summary>Edit media details</summary>
+        <div className="media-grid">
+          {records.rows.map((m) => (
+            <article key={m.id}>
+              <h2>{m.name}</h2>
+              {m.status !== "ARCHIVED" && (
+                <Image
+                  unoptimized
+                  src={"/admin/media-preview/" + m.id}
+                  alt={m.alt}
+                  width={180}
+                  height={100}
+                />
+              )}
+              <p>
+                {m.width} × {m.height} · Uses including history ·{" "}
+                {m.uses.join(", ") || "None"}
+              </p>
+              <p>
+                {m.status} · {m.alt} · {m.rights}
+              </p>
+              {m.status === "QUARANTINED" && permitted(actor, "save") && (
+                <details>
+                  <summary>Edit media details</summary>
+                  <AdminForm>
+                    <input type="hidden" name="action" value="media-details" />
+                    <input type="hidden" name="id" value={m.id} />
+                    <label>
+                      Display filename
+                      <input
+                        name="name"
+                        defaultValue={m.name}
+                        required
+                        maxLength={100}
+                      />
+                    </label>
+                    <label>
+                      Usage rights
+                      <input
+                        name="rights"
+                        defaultValue={m.rights}
+                        required
+                        maxLength={500}
+                      />
+                    </label>
+                    <label>
+                      Image description
+                      <input
+                        name="alt"
+                        defaultValue={m.alt}
+                        required
+                        maxLength={180}
+                      />
+                    </label>
+                  </AdminForm>
+                </details>
+              )}
+              {m.status === "QUARANTINED" && (
+                <Link href={"/admin/media-preview/" + m.id}>
+                  Review image derivative
+                </Link>
+              )}
+              {m.status === "APPROVED" && (
+                <Link href={"/media/" + m.id}>View approved image</Link>
+              )}
+              {permitted(actor, "publish") && (
                 <AdminForm>
-                  <input type="hidden" name="action" value="media-details" />
                   <input type="hidden" name="id" value={m.id} />
                   <label>
-                    Display filename
-                    <input
-                      name="name"
-                      defaultValue={m.name}
-                      required
-                      maxLength={100}
-                    />
-                  </label>
-                  <label>
-                    Usage rights
-                    <input
-                      name="rights"
-                      defaultValue={m.rights}
-                      required
-                      maxLength={500}
-                    />
-                  </label>
-                  <label>
-                    Image description
-                    <input
-                      name="alt"
-                      defaultValue={m.alt}
-                      required
-                      maxLength={180}
-                    />
+                    Media action
+                    <select name="action">
+                      <option value="approve-media">Approve derivative</option>
+                      <option value="archive-media">Archive asset</option>
+                    </select>
                   </label>
                 </AdminForm>
-              </details>
-            )}
-            {m.status === "QUARANTINED" && (
-              <Link href={"/admin/media-preview/" + m.id}>
-                Review image derivative
-              </Link>
-            )}
-            {m.status === "APPROVED" && (
-              <Link href={"/media/" + m.id}>View approved image</Link>
-            )}
-            {permitted(actor, "publish") && (
-              <AdminForm>
-                <input type="hidden" name="id" value={m.id} />
-                <label>
-                  Media action
-                  <select name="action">
-                    <option value="approve-media">Approve derivative</option>
-                    <option value="archive-media">Archive asset</option>
-                  </select>
-                </label>
-              </AdminForm>
-            )}
-          </article>
-        ))}
-        {!records.rowCount && <p>No media uploaded.</p>}
-      </>
-    );
-  } else if (section === "enquiries") {
-    const records = await transaction(async (c) => {
-      await audit(c, actor.id, "enquiries-read", "queue");
-      return c.query(
-        "SELECT e.*,e.follow_up::text AS follow_up,o.state delivery  ,(SELECT coalesce(jsonb_agg(jsonb_build_object('action',action,'note',note,'time',ev.created_at) ORDER BY ev.created_at),'[]') FROM enquiry_events ev WHERE ev.enquiry_id=e.id) history FROM enquiries e JOIN outbox o ON o.enquiry_id=e.id WHERE ($1='' OR e.status=$1) ORDER BY e.created_at DESC LIMIT 50",
-        [q.status ?? ""],
-      );
-    });
-    body = (
-      <>
-        <h1>Enquiries</h1>
-        <form method="post" action="/admin/export">
-          <button>Export private enquiries</button>
-        </form>
-        <form>
-          <label>
-            Status filter
-            <input name="status" defaultValue={q.status} />
-          </label>
-          <button>Filter</button>
-        </form>
-        {records.rows.map((r) => (
-          <article key={r.id}>
-            <h2>{r.details.organization}</h2>
-            <p>
-              {r.id} · {r.category} · {r.status} · Notification {r.delivery}
-            </p>
-            <p>
-              {r.details.name} · {r.details.email}
-            </p>
-            <p>{r.details.message}</p>
-            {r.details.project && (
-              <dl>
-                {Object.entries(r.details.project)
-                  .filter(([, v]) => v)
-                  .map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{String(v)}</dd>
-                    </div>
-                  ))}
-              </dl>
-            )}
-            <details>
-              <summary>Enquiry history</summary>
-              {r.history.map(
-                (
-                  e: { time: string; action: string; note: string },
-                  i: number,
-                ) => (
-                  <p key={i}>
-                    {e.time} · {e.action} {e.note}
-                  </p>
-                ),
               )}
-            </details>
-            {actor.role === "administrator" && r.status === "CLOSED" && (
-              <AdminForm>
-                <input type="hidden" name="action" value="erase" />
-                <input type="hidden" name="id" value={r.id} />
-                <label>
-                  Erase this closed enquiry and its history. Enter the reference
-                  to confirm.
-                  <input name="confirmation" required />
-                </label>
-              </AdminForm>
-            )}
-            <AdminForm>
-              <input type="hidden" name="id" value={r.id} />
-              <input type="hidden" name="action" value="lead" />
-              <label>
-                Status
-                <select name="status" defaultValue={r.status}>
-                  {[
-                    "NEW",
-                    "ASSIGNED",
-                    "CONTACTED",
-                    "QUALIFIED",
-                    "QUOTED",
-                    "WON",
-                    "LOST",
-                    "CLOSED",
-                  ].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Assigned staff
-                <input name="assigned" defaultValue={r.assigned ?? ""} />
-              </label>
-              <label>
-                Follow-up
-                <input
-                  type="date"
-                  name="follow_up"
-                  defaultValue={r.follow_up ?? ""}
-                />
-              </label>
-              <label>
-                Internal note
-                <textarea name="note" />
-              </label>
-            </AdminForm>
-            {r.delivery === "FAILED" && (
-              <AdminForm>
-                <input type="hidden" name="action" value="retry" />
-                <input type="hidden" name="id" value={r.id} />
-                Retry notification
-              </AdminForm>
-            )}
-          </article>
-        ))}
-        {!records.rowCount && <p>No matching enquiries.</p>}
+            </article>
+          ))}
+          {!records.rowCount && <p>No media uploaded.</p>}
+        </div>
       </>
     );
+  } else if (operations.includes(section)) {
+    body = <Workspace page={section} a={actor} q={q} />;
   } else {
-    const kind = kinds[section] ?? "",
+    const kind = section === "divisions" ? "" : (kinds[section] ?? ""),
       term = (q.find ?? "").slice(0, 100),
-      offset = Math.max(0, Math.min(Number(q.page) || 0, 10000)) * 25;
+      offset =
+        Math.max(0, Math.min(Math.floor(Number(q.page) || 0), 10000)) * 25;
+    const scope =
+      section === "seo"
+        ? " AND d.path LIKE '/%' "
+        : section === "publishing" && !q.state
+          ? " AND d.state IN ('DRAFT','IN_REVIEW','CHANGES_REQUESTED','APPROVED') "
+          : section === "divisions"
+            ? " AND (d.path='/business' OR d.path LIKE '/business/%' OR d.kind='division') "
+            : "";
     const order =
       q.sort === "title"
         ? "title ASC NULLS LAST,d.path"
@@ -708,7 +835,9 @@ export default async function Admin({
           ? "d.updated_at ASC,d.path"
           : "d.updated_at DESC,d.path";
     const result = await db.query(
-      "SELECT d.path,d.kind,d.state,d.updated_at,r.payload->>'owner' owner,r.payload->>'title' title FROM documents d JOIN revisions r ON r.document_id=d.id AND r.version=d.draft WHERE ($1='' OR d.kind=$1) AND d.path ILIKE $2 AND ($3='' OR d.state=$3) ORDER BY " +
+      "SELECT d.path,d.kind,d.state,d.updated_at,r.payload->>'owner' owner,r.payload->>'title' title, r.payload->>'seoTitle' seo_title, r.payload->>'description' description FROM documents d JOIN revisions r ON r.document_id=d.id AND r.version=d.draft WHERE ($1='' OR d.kind=$1) AND concat_ws(' ',d.path,r.payload->>'title',r.payload->>'headline') ILIKE $2 AND ($3='' OR d.state=$3)" +
+        scope +
+        " ORDER BY " +
         order +
         " LIMIT 26 OFFSET $4",
       [kind, "%" + term + "%", q.state ?? "", offset],
@@ -716,6 +845,44 @@ export default async function Admin({
     body = (
       <>
         <h1>{sections[section]}</h1>
+        {section === "seo" && (
+          <p>
+            Open a page to review its search title and description. Pages
+            without an override use their default metadata.
+          </p>
+        )}
+        {section === "publishing" && (
+          <p>
+            Drafts and review decisions appear here. Choose a specific lifecycle
+            to see released or archived pages.
+          </p>
+        )}
+        {section === "services" && permitted(actor, "save") && (
+          <details id="new-service" open={q.create === "1"}>
+            <summary>New service</summary>
+            <AdminForm label="Create service draft">
+              <input type="hidden" name="action" value="create" />
+              <input type="hidden" name="kind" value="service" />
+              <p>
+                Enquiry only. Use lower-case words separated by hyphens for the
+                slug. Each line becomes one item.
+              </p>
+              {[
+                "title",
+                "slug",
+                "summary",
+                "scope",
+                "deliverables",
+                "exclusions",
+              ].map((k) => (
+                <label key={k}>
+                  {k[0]!.toUpperCase() + k.slice(1)}
+                  <textarea name={k} required />
+                </label>
+              ))}
+            </AdminForm>
+          </details>
+        )}
         <form>
           <label>
             Find a page
@@ -756,10 +923,31 @@ export default async function Admin({
               </Link>{" "}
               · {r.state} · {r.updated_at.toISOString().slice(0, 10)}
               {r.owner && " · " + r.owner}
+              {section === "seo" && (
+                <p>
+                  {r.seo_title || "Default title"} ·{" "}
+                  {r.description || "Default description"}
+                </p>
+              )}
             </li>
           ))}
         </ul>
         {!result.rowCount && <p>No matching records.</p>}
+        {offset > 0 && (
+          <Link
+            href={
+              "?" +
+              new URLSearchParams({
+                sort: q.sort ?? "recent",
+                find: term,
+                state: q.state ?? "",
+                page: String(offset / 25 - 1),
+              })
+            }
+          >
+            Previous page
+          </Link>
+        )}
         {result.rows.length > 25 && (
           <Link
             href={
@@ -837,6 +1025,59 @@ export default async function Admin({
       </>
     );
   }
+  if (person) {
+    const groups: Record<string, string> = {
+      dashboard: "Overview",
+      customers: "Business",
+      work: "Business",
+      support: "Business",
+      enquiries: "Business",
+      notifications: "Settings",
+      audit: "Settings",
+      users: "People",
+      settings: "Settings",
+    };
+    const items: Item[] = [];
+    for (const group of [
+      "Overview",
+      "Website",
+      "Business",
+      "People",
+      "Settings",
+    ]) {
+      for (const [key, label] of Object.entries(sections))
+        if (allowed(key) && (groups[key] || "Website") === group)
+          items.push([label, "/admin/" + key, group]);
+      if (group === "People" && actor.role === "administrator")
+        items.push(["Access requests", "/admin/access-requests", group]);
+    }
+    items.push(["Account and sessions", "/employee", "Settings"]);
+    if (demo) {
+      items.push(["Owner guide", "/demo", "Help"]);
+      if (person.seat) items.push(["Local inbox", "/demo/inbox", "Help"]);
+    }
+    items.push(["Customer portal", "/portal", "Help"]);
+    return (
+      <Shell
+        name={person.name}
+        role={person.seat ? "Superadmin · SA-" + person.seat : actor.role}
+        active={sections[section] || "Editor"}
+        local={demo}
+        tools={actor.role === "administrator"}
+        other={!!person.boxes.length || person.admin}
+        items={items}
+      >
+        {section === "dashboard" && allowed("enquiries") && (
+          <Overview actor={actor} q={q} />
+        )}
+        <div
+          className={"cms-shell " + (section === "dashboard" ? "lower" : "")}
+        >
+          <div>{body}</div>
+        </div>
+      </Shell>
+    );
+  }
   return (
     <main id="main" className="cms-shell">
       <nav aria-label="CMS navigation">
@@ -855,7 +1096,37 @@ export default async function Admin({
           Sign out
         </Link>
       </nav>
-      <div>{body}</div>
+      <div>
+        <p>
+          {section === "dashboard" ? (
+            "VSGH India"
+          ) : (
+            <>
+              <Link href="/admin">Dashboard</Link> /{" "}
+              {sections[section] ?? "Editor"}
+            </>
+          )}
+          {" · "}
+          {demo ? "Local demo" : configuration().mode}
+        </p>
+        {demo && (
+          <div className="demo-tools">
+            <Link prefetch={false} href="/demo">
+              12-step guide
+            </Link>
+            {actor.role === "administrator" && (
+              <Link prefetch={false} href="/demo/inbox">
+                Local inbox
+              </Link>
+            )}
+            <Link href="/">Public site</Link>
+            <Link prefetch={false} href="/portal">
+              Customer portal
+            </Link>
+          </div>
+        )}
+        {body}
+      </div>
     </main>
   );
 }

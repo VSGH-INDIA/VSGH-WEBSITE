@@ -4,12 +4,67 @@ import type { ReactNode } from "react";
 import { changeContent, manage } from "@/cms/admin-actions";
 import { blockTypes, emptyBlock } from "@/cms/blocks";
 import type { Fields } from "@/cms/structured";
-export function AdminForm({ children }: { children: ReactNode }) {
+export function EmployeePicker({
+  people,
+  initial,
+  optional,
+}: {
+  people: { id: string; display_name: string; work_email: string }[];
+  initial?: string;
+  optional: boolean;
+}) {
+  const [filter, search] = useState("");
+  const [chosen, choose] = useState(initial ?? "");
+  return (
+    <>
+      <label>
+        Find employee
+        <input
+          type="search"
+          value={filter}
+          onChange={(e) => search(e.target.value)}
+        />
+      </label>
+      <label>
+        Responsible employee
+        <select
+          name="employee"
+          value={chosen}
+          required={!optional}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">Unassigned</option>
+          {people
+            .filter(
+              (p) =>
+                p.id === chosen ||
+                (p.display_name + " " + p.work_email)
+                  .toLowerCase()
+                  .includes(filter.trim().toLowerCase()),
+            )
+            .map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.display_name} · {s.work_email}
+              </option>
+            ))}
+        </select>
+      </label>
+    </>
+  );
+}
+export function AdminForm({
+  children,
+  label = "Save",
+}: {
+  children: ReactNode;
+  label?: string;
+}) {
   const [message, action, pending] = useActionState(manage, "");
   return (
     <form action={action}>
       {children}
-      <button disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+      {pending && <progress aria-label="Saving changes" />}
+      <button disabled={pending}>{pending ? "Saving…" : label}</button>
       <output aria-live="polite">{message}</output>
     </form>
   );
@@ -27,6 +82,7 @@ function Field({
   onChange: (v: Fields) => void;
   choices: Record<string, string[]>;
 }) {
+  const [filter, setFilter] = useState("");
   const [newBlock, setNewBlock] =
     useState<(typeof blockTypes)[number]>("paragraph");
   if (Array.isArray(value))
@@ -124,21 +180,101 @@ function Field({
       </label>
     );
   if (name === "type") return <p>Block type · {String(value)}</p>;
+  if (
+    name === "canonicalPath" &&
+    typeof value === "string" &&
+    value.includes("/")
+  ) {
+    const base = value.slice(0, value.lastIndexOf("/") + 1);
+    return (
+      <label>
+        Page slug{" "}
+        <small>
+          {base} · Lowercase words separated by hyphens. Earlier addresses
+          redirect on publication.
+        </small>
+        <input
+          type="text"
+          aria-label="Page slug"
+          value={value.slice(base.length)}
+          pattern="[a-z0-9]+(-[a-z0-9]+)*"
+          onChange={(e) => onChange(base + e.target.value.replaceAll("/", ""))}
+        />
+      </label>
+    );
+  }
+  if (name === "expiresOn")
+    return (
+      <label>
+        Expires On
+        <input
+          aria-label="Expires On"
+          type="date"
+          value={String(value ?? "")}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </label>
+    );
+  if (name === "focusX" || name === "focusY")
+    return (
+      <label>
+        {label(name)} (%)
+        <input
+          type="number"
+          min={0}
+          max={100}
+          value={Number(value)}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+      </label>
+    );
   const options = choices[name] ?? choices[name.replace(/ \d+$/, "")];
   if (options)
     return (
-      <label>
-        {label(name)}
-        <select
-          aria-label={label(name)}
-          value={String(value ?? "")}
-          onChange={(e) => onChange(e.target.value)}
-        >
-          {[...new Set([String(value ?? ""), ...options])].map((o) => (
-            <option key={o}>{o}</option>
-          ))}
-        </select>
-      </label>
+      <div>
+        {name === "image" && (
+          <>
+            <strong>Replace image here</strong>
+            <p>
+              Only this use changes. Choose an approved image or upload a
+              replacement in Media.
+            </p>
+          </>
+        )}
+        {options.length > 5 && (
+          <label>
+            Filter {label(name)} choices
+            <input
+              type="search"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          </label>
+        )}
+        <label>
+          {label(name)}
+          <select
+            aria-label={label(name)}
+            value={String(value ?? "")}
+            onChange={(e) => onChange(e.target.value)}
+          >
+            {[
+              ...new Set([
+                String(value ?? ""),
+                ...options.filter((o) =>
+                  (choices["label:" + o]?.[0] ?? o)
+                    .toLowerCase()
+                    .includes(filter.toLowerCase()),
+                ),
+              ]),
+            ].map((o) => (
+              <option value={o} key={o}>
+                {choices["label:" + o]?.[0] ?? (o || "None")}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
     );
   return (
     <label>
@@ -195,22 +331,78 @@ export function Editor({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
   return (
-    <form ref={formRef} action={action}>
-      <input type="hidden" name="path" value={path} />
-      <input type="hidden" name="version" value={version} />
-      <input type="hidden" name="payload" value={JSON.stringify(data)} />
-      <fieldset disabled={pending}>
-        {allowed.includes("save") ? (
-          <Field
-            name="Page fields"
-            value={data}
-            onChange={setData}
-            choices={choices}
-          />
-        ) : (
-          <ReadFields data={data} />
-        )}
-      </fieldset>
+    <form ref={formRef} action={action} className="editform">
+      {allowed.includes("save") && (
+        <div className="draft-tools">
+          <b>Draft {version}</b>{" "}
+          <button
+            type="button"
+            disabled={!dirty || pending}
+            onClick={() => setData(initial)}
+          >
+            Undo unsaved edits
+          </button>
+          {message.startsWith("Revision changed") && (
+            <a href={""}>Reload latest revision</a>
+          )}
+        </div>
+      )}
+      <div
+        className={
+          path === "/" || path.startsWith("/it-solutions/") ? "editing" : ""
+        }
+      >
+        <input type="hidden" name="path" value={path} />
+        <input type="hidden" name="version" value={version} />
+        <input type="hidden" name="payload" value={JSON.stringify(data)} />
+        <fieldset disabled={pending}>
+          {allowed.includes("save") ? (
+            <Field
+              name="Page fields"
+              value={data}
+              onChange={setData}
+              choices={choices}
+            />
+          ) : (
+            <ReadFields data={data} />
+          )}
+        </fieldset>
+        {data &&
+          typeof data === "object" &&
+          !Array.isArray(data) &&
+          (path === "/" || path.startsWith("/it-solutions/")) && (
+            <aside className="livecard">
+              <h2>Live draft preview</h2>
+              <p>{String(data.title || "")}</p>
+              {typeof data.headline === "string" && data.headline.trim() && (
+                <h2>{data.headline}</h2>
+              )}
+              <p>{String(data.summary || "")}</p>
+              {typeof data.image === "string" &&
+                /^\/(images|media)\//.test(data.image) && (
+                  <div
+                    className="draft-photo"
+                    role="img"
+                    aria-label={String(data.alt || "Preview")}
+                    style={{
+                      backgroundImage:
+                        "url(" + JSON.stringify(data.image) + ")",
+                    }}
+                  />
+                )}
+              <p>
+                {Array.isArray(data.featured) &&
+                  data.featured
+                    .map((x) => String(x).split("/").pop())
+                    .join(" · ")}
+              </p>
+              <small>
+                Save and choose Preview this revision for the full page and
+                device widths.
+              </small>
+            </aside>
+          )}
+      </div>
       <label>
         Review note
         <textarea name="note" maxLength={1200} />
@@ -218,7 +410,22 @@ export function Editor({
       {(allowed.includes("rollback") || allowed.includes("restore")) && (
         <label>
           Prior revision
-          <input name="target" type="number" min="1" max={version} />
+          <select name="target" defaultValue="">
+            <option value="">Choose a version below</option>
+            {choices.versions?.map((v) => (
+              <option value={v} key={v}>
+                Revision {v} {choices["version:" + v]?.[0]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {allowed.some((a) =>
+        ["publish", "archive", "unpublish", "rollback"].includes(a),
+      ) && (
+        <label>
+          <input name="confirmed" type="checkbox" />
+          Confirm public change
         </label>
       )}
       <div className="cms-actions">

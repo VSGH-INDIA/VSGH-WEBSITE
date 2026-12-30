@@ -1,0 +1,12 @@
+[Unit]
+Description=VSGH public and queue health check
+
+[Service]
+Type=oneshot
+User=vsgh-monitor
+EnvironmentFile=/etc/vsgh/monitor.env
+ExecStart=/usr/bin/node /srv/vsgh/current/scripts/monitor.mjs
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

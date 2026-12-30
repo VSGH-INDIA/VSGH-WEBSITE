@@ -9,7 +9,14 @@ import {
 } from "@/lib/navigation";
 import { z } from "zod";
 import { isSafeInternalPath } from "@/lib/safe-url";
+export const footerCopy = {
+  footerHeading: "Engineering, technology & infrastructure.",
+  footerSummary:
+    "VSGH India Pvt Ltd brings together networking, aerospace, materials research and international trade.",
+};
 export const menuSchema = z.strictObject({
+  footerHeading: z.string().trim().min(2).max(150).optional(),
+  footerSummary: z.string().trim().min(2).max(500).optional(),
   primary: z
     .array(
       z.strictObject({
@@ -45,6 +52,7 @@ export const publicMenu = cache(async () => {
   if (publicRelease())
     return {
       ...menuDefaults,
+      ...footerCopy,
       paths: [
         ...new Set([
           ...IMPLEMENTED_ROUTES,
@@ -54,6 +62,7 @@ export const publicMenu = cache(async () => {
     };
   if (!process.env.DATABASE_URL)
     return {
+      ...footerCopy,
       primary: PRIMARY_NAV.filter((n) => n.href !== "/it-solutions"),
       footer: menuDefaults.footer.filter((n) => n.href !== "/it-solutions"),
       paths: Array.from<string>(IMPLEMENTED_ROUTES),
@@ -77,6 +86,12 @@ export const publicMenu = cache(async () => {
       : { primary: [], footer: [] }
     : menuDefaults;
   return {
+    footerHeading:
+      ("footerHeading" in menu && menu.footerHeading) ||
+      footerCopy.footerHeading,
+    footerSummary:
+      ("footerSummary" in menu && menu.footerSummary) ||
+      footerCopy.footerSummary,
     primary: menu.primary.map(current).filter((n) => paths.includes(n.href)),
     footer: [
       ...menu.footer,

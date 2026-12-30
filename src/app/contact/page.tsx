@@ -16,14 +16,15 @@ export async function generateMetadata() {
 export default async function ContactPage({
   searchParams,
 }: {
-  searchParams: Promise<{ enquiry?: string | string[] }>;
+  searchParams: Promise<{ enquiry?: string | string[]; source?: string }>;
 }) {
   const page = await resolveContactPage(contactPage);
 
-  const { enquiry } = await searchParams;
+  const { enquiry, source } = await searchParams;
   return (
     <ContactPageView
       page={page}
+      source={source}
       enquiry={typeof enquiry === "string" ? enquiry : null}
     />
   );

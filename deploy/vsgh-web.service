@@ -1,0 +1,23 @@
+[Unit]
+Description=VSGH standalone CMS and website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=vsgh-web
+Group=vsgh-web
+WorkingDirectory=/srv/vsgh/current/.next/standalone
+EnvironmentFile=/etc/vsgh/web.env
+Environment=HOSTNAME=127.0.0.1 PORT=3000 NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/vsgh/current/.next/standalone/.next/cache
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

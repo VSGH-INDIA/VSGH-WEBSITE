@@ -1,4 +1,5 @@
-import { publicRelease } from "@/lib/public-release";
+import { configuration, intakeReady } from "@/lib/activation";
+import { publishedEntries } from "@/cms/reader";
 import { ENQUIRY_TYPE_LABELS, isEnquiryType } from "@/content/contact-enquiry";
 import { DomainJsonLd } from "@/components/domain/domain-json-ld";
 import { ContactEnquiryForm } from "@/components/domain/contact-enquiry-form";
@@ -22,12 +23,20 @@ import { publicMenu } from "@/cms/navigation";
 export async function ContactPageView({
   page = contactPage,
   enquiry = null,
+  source,
 }: {
   page?: typeof contactPage;
   enquiry?: string | null;
+  source?: string;
 }) {
   const { paths } = await publicMenu();
-  const postal = publicRelease();
+  const postal = !(await intakeReady());
+  const config = configuration();
+  const context = source
+    ? (await publishedEntries()).find(
+        (e) => e.path === source && ["industry", "service"].includes(e.kind),
+      )
+    : undefined;
   const topic = isEnquiryType(enquiry)
     ? ENQUIRY_TYPE_LABELS[enquiry]
     : "Business enquiries";
@@ -54,7 +63,19 @@ export async function ContactPageView({
       {postal ? (
         <Section>
           <Container wide className="space-y-6">
-            <Badge>Contact VSGH · Postal enquiries</Badge>
+            <Badge>Contact VSGH · Online submissions closed</Badge>
+            {config.address && (
+              <a
+                href={
+                  "mailto:" +
+                  config.address +
+                  "?subject=" +
+                  encodeURIComponent(topic)
+                }
+              >
+                {config.address}
+              </a>
+            )}
             <Heading as="h1" variant="h2">
               {topic}
             </Heading>
@@ -177,7 +198,24 @@ export async function ContactPageView({
                 Preview enquiry form. Use fictitious details for testing.
               </p>
             )}
-            <ContactEnquiryForm />
+            {paths.includes("/terms") && (
+              <Link href="/terms">Enquiry terms</Link>
+            )}
+            {config.address === "sales@vsghindia.com" &&
+              ["network-site-survey", "network-rfq"].includes(
+                enquiry || "",
+              ) && (
+                <p>
+                  For survey and quotation enquiries, you can also email{" "}
+                  <a href="mailto:sales@vsghindia.com">sales@vsghindia.com</a>.
+                </p>
+              )}
+            <ContactEnquiryForm
+              key={context?.path ?? "general"}
+              sourcePath={context?.path}
+              sourceTitle={context?.content.title}
+              portal={config.portal}
+            />
           </Container>
         </Section>
       )}

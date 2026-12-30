@@ -1,5 +1,7 @@
 # Release readiness
 
+> Historical 2.0 record. Keep the approved snapshot protected. Use the [2.1 release index](../v2.1/README.md) for current activation, permissions, verification and recovery instructions.
+
 **Decision: HOLD production promotion.** The local candidate is suitable for owner and editorial review. The protected branch preview served the networking root, service page, staff entrance and sitemap. The approved development branch is under review in [draft PR 1](https://github.com/VSGH-INDIA/VSGH-WEBSITE/pull/1). The [hosted quality job](https://github.com/VSGH-INDIA/VSGH-WEBSITE/actions/runs/50211980389) passed on application commit `e97235a7857456badbcea161275ed4ccf980977c`. The optional Lighthouse job was skipped.
 
 | Gate                | Evidence or outstanding decision                                                                                                                                                                                          |

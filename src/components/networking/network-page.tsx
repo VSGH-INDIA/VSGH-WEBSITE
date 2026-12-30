@@ -3,16 +3,10 @@ import Link from "next/link";
 import { publicMenu } from "@/cms/navigation";
 import { resolveInsightArticles } from "@/content/resolve";
 import type { Entry } from "@/cms/model";
-import { processSteps } from "@/content/network";
+import { homeControls } from "@/content/home-controls";
 import { ServiceData } from "./service-data";
 import { HomeJsonLd } from "@/components/home/home-json-ld";
 const survey = "/contact?enquiry=network-site-survey";
-const portfolio: [string, string][] = [
-  ["Aerospace & defence", "/business/aerospace-systems-components"],
-  ["Advanced materials & research", "/materials/overview"],
-  ["Industrial trade", "/business/imports-exports"],
-  ["Global programmes", "/business/global-programmes"],
-];
 function Cards({ entries }: { entries: Entry[] }) {
   return (
     <div className="net-cards">
@@ -20,7 +14,10 @@ function Cards({ entries }: { entries: Entry[] }) {
         <Link key={e.path} href={e.path}>
           {e.content.image && (
             <Image
-              src={e.content.image}
+              src={
+                e.content.image +
+                (e.content.image.startsWith("/media/") ? "?w=480" : "")
+              }
               alt={e.content.alt}
               width={480}
               height={270}
@@ -40,67 +37,36 @@ function Cards({ entries }: { entries: Entry[] }) {
     </div>
   );
 }
-function Process() {
+function Process({ h = homeControls }: { h?: typeof homeControls }) {
   return (
     <section className="net-band">
-      <h2>From first survey to handover</h2>
+      <h2>{h.processHeading}</h2>
       <ol className="net-process">
-        {processSteps.map((s) => (
+        {h.steps.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ol>
     </section>
   );
 }
-const nodes = [
-  [
-    "Provider handoff",
-    "The carrier circuit enters the site at an agreed handoff.",
-    "lan-wan",
-  ],
-  [
-    "Firewall",
-    "Traffic passes between defined network zones according to an agreed policy.",
-    "network-security",
-  ],
-  [
-    "Core & distribution",
-    "Shared switching connects floors and buildings to central resources.",
-    "lan-wan",
-  ],
-  [
-    "Access switch",
-    "Local switches connect work areas, access points and shared equipment.",
-    "structured-cabling",
-  ],
-  [
-    "Wired LAN",
-    "Labelled outlets connect fixed devices back to the communications room.",
-    "structured-cabling",
-  ],
-  [
-    "Wireless access point",
-    "An access point extends the wired network to mobile devices.",
-    "enterprise-wireless",
-  ],
-  [
-    "Servers",
-    "Rack-mounted systems host local applications and shared resources.",
-    "it-infrastructure",
-  ],
-];
-function Explorer({ entries }: { entries: Entry[] }) {
+function Explorer({
+  entries,
+  h,
+}: {
+  entries: Entry[];
+  h: typeof homeControls;
+}) {
   return (
     <section className="net-band">
-      <h2>Explore an example network</h2>
-      <p>Select a connection to see its role.</p>
+      <h2>{h.explorerHeading}</h2>
+      <p>{h.explorerIntro}</p>
       <div className="net-explorer">
-        {nodes.map(([name, text, slug]) => (
+        {h.connections.map(({ label: name, body: text, servicePath }) => (
           <details key={name}>
             <summary>{name}</summary>
             <p>{text}</p>
-            {entries.some((e) => e.path === "/it-solutions/" + slug) && (
-              <Link href={"/it-solutions/" + slug}>Explore the service →</Link>
+            {entries.some((e) => e.path === servicePath) && (
+              <Link href={servicePath}>Explore the service →</Link>
             )}
           </details>
         ))}
@@ -120,15 +86,28 @@ export async function NetworkPage({
     division = entry.kind === "division";
   const { paths } = await publicMenu();
   const legal = entry.path === "/privacy" || entry.path === "/terms";
+  const context = ["service", "industry"].includes(entry.kind)
+    ? "&source=" + encodeURIComponent(entry.path)
+    : "";
   const canContact = !legal && paths.includes("/contact");
-  const articles =
+  const h = c.home ?? homeControls;
+  const allArticles =
     home && c.sections.includes("insights")
       ? await resolveInsightArticles()
       : [];
   const byKind = (kind: string) => entries.filter((e) => e.kind === kind);
   const services = byKind("service"),
-    industries = byKind("industry"),
-    projects = byKind("project");
+    articles = allArticles.filter(
+      (a) =>
+        !h.articlePaths.length ||
+        h.articlePaths.includes("/insights/" + a.slug),
+    ),
+    industries = byKind("industry").filter(
+      (i) => !c.industryPaths?.length || c.industryPaths.includes(i.path),
+    ),
+    projects = byKind("project").filter(
+      (p) => !h.projectPaths.length || h.projectPaths.includes(p.path),
+    );
   const featured = c.featured.flatMap((path) =>
     entries.filter((e) => e.path === path),
   );
@@ -154,21 +133,34 @@ export async function NetworkPage({
       />
       <section className={home ? "net-hero" : "net-intro"}>
         {c.image && (
-          <Image
-            src={c.image}
-            alt={c.alt}
-            fill
-            sizes="100vw"
-            priority
-            unoptimized={c.image.startsWith("/media/")}
-          />
+          <picture>
+            {c.image.startsWith("/media/") && (
+              <source media="(max-width: 768px)" srcSet={c.image + "?w=960"} />
+            )}
+            <Image
+              src={c.image}
+              alt={c.alt}
+              fill
+              style={
+                c.focusX === undefined && c.focusY === undefined
+                  ? undefined
+                  : {
+                      objectPosition:
+                        (c.focusX ?? 50) + "% " + (c.focusY ?? 50) + "%",
+                    }
+              }
+              sizes="100vw"
+              priority
+              unoptimized={c.image.startsWith("/media/")}
+            />
+          </picture>
         )}
         <div className="net-hero-inner">
           <p className="net-kicker">
             {home ? (
               c.title.toLowerCase().includes("enterprise networking") &&
               c.title.toLowerCase().includes("it infrastructure") ? (
-                "VSGH Network & Infrastructure Solutions"
+                h.intro
               ) : (
                 "Enterprise Networking & IT Infrastructure"
               )
@@ -189,24 +181,26 @@ export async function NetworkPage({
           <p className="net-lede">{c.summary}</p>
           <div className="net-actions">
             {canContact && (
-              <Link href={"/contact?enquiry=" + c.cta}>
-                {c.cta === "network-site-survey"
-                  ? "Request a Site Survey"
-                  : c.cta === "network-rfq"
-                    ? "Request a Quote"
-                    : "Discuss technical support"}{" "}
+              <Link href={"/contact?enquiry=" + c.cta + context}>
+                {home
+                  ? h.primaryLabel
+                  : c.cta === "network-site-survey"
+                    ? "Request a Site Survey"
+                    : c.cta === "network-rfq"
+                      ? "Request a Quote"
+                      : "Discuss technical support"}{" "}
                 <span aria-hidden>↗</span>
               </Link>
             )}
             {home && (
               <Link
                 href={
-                  has("/it-solutions/network-services")
-                    ? "/it-solutions/network-services"
+                  paths.includes(h.secondaryPath)
+                    ? h.secondaryPath
                     : "#network-solutions"
                 }
               >
-                Explore Network Solutions ↓
+                {h.secondaryLabel} ↓
               </Link>
             )}
           </div>
@@ -217,7 +211,7 @@ export async function NetworkPage({
           return (
             <section key={section} id="network-solutions" className="net-band">
               <div className="net-section-head">
-                <h2>Networking & IT solutions</h2>
+                <h2>{h.serviceHeading}</h2>
                 {has("/it-solutions") && (
                   <Link href="/it-solutions">View all IT solutions →</Link>
                 )}
@@ -235,34 +229,22 @@ export async function NetworkPage({
         if (section === "industries" && industries.length)
           return (
             <section key={section} className="net-band">
-              <h2>Infrastructure by industry</h2>
+              <h2>{h.industryHeading}</h2>
               <Cards entries={industries} />
             </section>
           );
-        if (section === "process") return <Process key={section} />;
+        if (section === "process") return <Process h={h} key={section} />;
         if (section === "explorer")
-          return <Explorer key={section} entries={entries} />;
+          return <Explorer h={h} key={section} entries={entries} />;
         if (section === "portfolio")
           return (
             <section className="net-band" key={section}>
-              <h2>Engineering across divisions</h2>
-              <p>
-                VSGH India Pvt Ltd connects industrial manufacturers, research
-                interests and international business programmes.
-              </p>
+              <h2>{h.divisionHeading}</h2>
+              <p>{h.divisionSummary}</p>
               <div className="net-links">
-                {(has("/it-solutions")
-                  ? [
-                      ["Enterprise IT infrastructure", "/it-solutions"] as [
-                        string,
-                        string,
-                      ],
-                      ...portfolio,
-                    ]
-                  : portfolio
-                )
-                  .filter(([, path]) => paths.includes(path))
-                  .map(([label, path]) => (
+                {h.divisions
+                  .filter((d) => paths.includes(d.href))
+                  .map(({ label, href: path }) => (
                     <Link key={path} href={path}>
                       {label} ↗
                     </Link>
@@ -273,14 +255,14 @@ export async function NetworkPage({
         if (section === "projects" && projects.length)
           return (
             <section key={section} className="net-band">
-              <h2>Projects</h2>
+              <h2>{h.projectHeading}</h2>
               <Cards entries={projects} />
             </section>
           );
-        if (section === "insights")
+        if (section === "insights" && (articles.length || !c.home))
           return (
             <section className="net-band" key={section}>
-              <h2>Research and engineering insights</h2>
+              <h2>{h.insightsHeading}</h2>
               <div className="net-links">
                 {articles.slice(0, 3).map((a) => (
                   <Link key={a.slug} href={"/insights/" + a.slug}>
@@ -445,11 +427,13 @@ export async function NetworkPage({
       )}
       {canContact && (
         <section className="net-band net-consult">
-          <h2>Discuss your network project</h2>
+          <h2>{h.consultHeading}</h2>
           <div className="net-links">
-            <Link href={survey}>Request a site survey ↗</Link>
-            <Link href="/contact?enquiry=network-rfq">Request a quote ↗</Link>
-            <Link href="/contact">Corporate enquiries ↗</Link>
+            <Link href={survey + context}>{h.surveyLabel} ↗</Link>
+            <Link href={"/contact?enquiry=network-rfq" + context}>
+              {h.quoteLabel} ↗
+            </Link>
+            <Link href="/contact">{h.corporateLabel} ↗</Link>
           </div>
         </section>
       )}

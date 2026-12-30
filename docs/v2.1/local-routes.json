@@ -1,0 +1,470 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "canonical": "https://vsghindia.com/",
+    "revision": 1,
+    "hash": "2f0d505aea483d174de72bb621cfad7fe0b240e7b1c9b135082c787f81de441d",
+    "images": ["/images/network-hero.webp"],
+    "links": [
+      "/it-solutions/structured-cabling",
+      "/it-solutions/fibre-optic-solutions",
+      "/it-solutions/lan-wan",
+      "/it-solutions/enterprise-wireless",
+      "/it-solutions/it-infrastructure",
+      "/it-solutions/network-security",
+      "/it-solutions/maintenance-support",
+      "/it-solutions/managed-services"
+    ]
+  },
+  {
+    "path": "/it-solutions",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions",
+    "revision": 1,
+    "hash": "6e6a94f4ae4d55e9dbc98636b7d5aa72eadab5e732ba860330ffdaed03fd5a44",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/network-services",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/network-services",
+    "revision": 1,
+    "hash": "905d25876dadfc00143299747ff2445f5062280041378a58c01d1ba7600fce31",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/industries",
+    "status": 200,
+    "canonical": "https://vsghindia.com/industries",
+    "revision": 1,
+    "hash": "4f8afc005c186885df40b26cb9b549c31041170e65adc4c499a1122210c01d11",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/industries/healthcare",
+    "status": 200,
+    "canonical": "https://vsghindia.com/industries/healthcare",
+    "revision": 1,
+    "hash": "05bd989b1b3d14fa21ad8dfefa75ccc909af35360796fad8cc7e35da6c8cf7fa",
+    "images": [],
+    "links": ["/it-solutions/network-security"]
+  },
+  {
+    "path": "/it-solutions/structured-cabling",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/structured-cabling",
+    "revision": 1,
+    "hash": "2bbaae5a716eff1af6547d71686d199c533a58525dd4380e08ec009382d391db",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/fibre-optic-solutions",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/fibre-optic-solutions",
+    "revision": 1,
+    "hash": "69b4a29e2a889e532cfeee199297d496bd16e89749d7c6f2107068eb7e54f4cd",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/lan-wan",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/lan-wan",
+    "revision": 1,
+    "hash": "4f10c0c95645ac59dd9d5ceee4f4864253bd9970bd5254470564b1b89fad3ed8",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/enterprise-wireless",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/enterprise-wireless",
+    "revision": 1,
+    "hash": "94f8fcc2ffc62215a3cbaf2e7c4293e6eb64f16aa69d072eb82f290472923986",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/it-infrastructure",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/it-infrastructure",
+    "revision": 1,
+    "hash": "62479482920dfc1230aea65d6a5e416f0439788b92bc9d8520736e2990b49019",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/network-security",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/network-security",
+    "revision": 1,
+    "hash": "ece96bbfebda5975f9112eb9f0e3ab897b60acfc381292479e502758079988bb",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/maintenance-support",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/maintenance-support",
+    "revision": 1,
+    "hash": "6bf8fcba341cfd3fe3345afb677f4c3f8ada762b59e7b2e15e31745b6e5ed0ac",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/managed-services",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/managed-services",
+    "revision": 1,
+    "hash": "66511e5866e6876e6619252ac690dba0dfb11b269a365cb0666d98197746fd24",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/it-solutions/data-centre-solutions",
+    "status": 200,
+    "canonical": "https://vsghindia.com/it-solutions/data-centre-solutions",
+    "revision": 1,
+    "hash": "bd3200d52aeee45648c3cd51ad57486c07d2aedf34b577d93380a3e3a482092d",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/industries/corporate-offices",
+    "status": 200,
+    "canonical": "https://vsghindia.com/industries/corporate-offices",
+    "revision": 1,
+    "hash": "e04627822c0348955ca266acaff38a4ba86ef01e841906253b085f82048081f1",
+    "images": [],
+    "links": ["/it-solutions/enterprise-wireless"]
+  },
+  {
+    "path": "/industries/manufacturing",
+    "status": 200,
+    "canonical": "https://vsghindia.com/industries/manufacturing",
+    "revision": 1,
+    "hash": "db534703fe85cb1ea60e5c94dbca4432ede09214417f4d33bfac5576a6508d29",
+    "images": [],
+    "links": ["/it-solutions/it-infrastructure"]
+  },
+  {
+    "path": "/industries/education",
+    "status": 200,
+    "canonical": "https://vsghindia.com/industries/education",
+    "revision": 1,
+    "hash": "e2e178ebe6347e88775b091210e4ef2612d6cde14c839d8c18ee80260bbfeef7",
+    "images": [],
+    "links": ["/it-solutions/enterprise-wireless"]
+  },
+  {
+    "path": "/industries/logistics",
+    "status": 200,
+    "canonical": "https://vsghindia.com/industries/logistics",
+    "revision": 1,
+    "hash": "6adc7524e162c72c0ac7f9d0a245af9ca375830397e00209e156e7ce30fbc28d",
+    "images": [],
+    "links": ["/it-solutions/fibre-optic-solutions"]
+  },
+  {
+    "path": "/industries/engineering-research",
+    "status": 200,
+    "canonical": "https://vsghindia.com/industries/engineering-research",
+    "revision": 1,
+    "hash": "2cd4766d1b1ea4dfe4c59b89783bebbcc425c7b1808767f54d53774fef4644ea",
+    "images": [],
+    "links": ["/it-solutions/lan-wan"]
+  },
+  {
+    "path": "/about/company",
+    "status": 200,
+    "canonical": "https://vsghindia.com/about/company",
+    "revision": 1,
+    "hash": "0227454c64a13b201019943a81809fec1f46f80aa28a1897730e33108ff24adb",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/about/vision",
+    "status": 200,
+    "canonical": "https://vsghindia.com/about/vision",
+    "revision": 1,
+    "hash": "ab2dee07a1eb8601ff253c1fdc33b46a34e367c067145a5cc097e6597cf7d45d",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/about/mission",
+    "status": 200,
+    "canonical": "https://vsghindia.com/about/mission",
+    "revision": 1,
+    "hash": "6e16acc69f857383f965c7511fe0781d19b1221c66c54104b9d8d849149c2c55",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/about/leadership",
+    "status": 200,
+    "canonical": "https://vsghindia.com/about/leadership",
+    "revision": 1,
+    "hash": "99d9c02d30a66e04d19e1c0544ebd11fecb9fc94e294a502660f85995dfffd62",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/about/scientific-integrity",
+    "status": 200,
+    "canonical": "https://vsghindia.com/about/scientific-integrity",
+    "revision": 1,
+    "hash": "d8e87f6cd8c4a69f7ce5706cba644336dc6d92c6db84b0a6ae8b71681aa766b5",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/about/quality",
+    "status": 200,
+    "canonical": "https://vsghindia.com/about/quality",
+    "revision": 1,
+    "hash": "e1f16c9d9e10a7d45ad7e1c8c501f89a3af532ebaa683c7dec5408924b1d56a9",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/about/facilities",
+    "status": 200,
+    "canonical": "https://vsghindia.com/about/facilities",
+    "revision": 1,
+    "hash": "4ee427bcfcefe112f7bb56e0c0dd063fdca37eb909e649d2d26fe39c4d7224ce",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/materials/overview",
+    "status": 200,
+    "canonical": "https://vsghindia.com/materials/overview",
+    "revision": 1,
+    "hash": "6b494375391917685138c10b68d2d54af86f1de3fcfed4b2bd59a5ae049d04d0",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/materials/material-development",
+    "status": 200,
+    "canonical": "https://vsghindia.com/materials/material-development",
+    "revision": 1,
+    "hash": "a7d02e00d4b3838b242421361df6cb23b8d023c73729dbbfac5806c7516f6d4d",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/materials/metallurgy",
+    "status": 200,
+    "canonical": "https://vsghindia.com/materials/metallurgy",
+    "revision": 1,
+    "hash": "d2e7b2efc97856e47d46ed23b4cd0261735803fbd68d04d1741e3f20e0d2ca79",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/materials/processing",
+    "status": 200,
+    "canonical": "https://vsghindia.com/materials/processing",
+    "revision": 1,
+    "hash": "4a259333eeaa9286dfa84579c9c804db633fba1f134f1f4b4f83e0d7776805a0",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/materials/qualification",
+    "status": 200,
+    "canonical": "https://vsghindia.com/materials/qualification",
+    "revision": 1,
+    "hash": "6d09ed22ac2153ff88e6340f3f3ec2730941a4a7b2dcea42e6bdaccaaf2428ad",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/technology/resource-recovery",
+    "status": 200,
+    "canonical": "https://vsghindia.com/technology/resource-recovery",
+    "revision": 1,
+    "hash": "0a5b10d9fb97c42ab96e04f395d0f78a6423897e09262ff9593ee963bc535d61",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/technology/purification",
+    "status": 200,
+    "canonical": "https://vsghindia.com/technology/purification",
+    "revision": 1,
+    "hash": "c74a9f750e5ba1177f4bb69ce3b028a35809fc54ba9f855a3701bef4aac87ccd",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/technology/alloy-development",
+    "status": 200,
+    "canonical": "https://vsghindia.com/technology/alloy-development",
+    "revision": 1,
+    "hash": "19fa05f5af925ae28e6ddc4e5f2f9bdc22944f0e319439c96f0e6273787dda79",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/technology/advanced-materials",
+    "status": 200,
+    "canonical": "https://vsghindia.com/technology/advanced-materials",
+    "revision": 1,
+    "hash": "d6da4fc7d421ca56178ad5fffb4b1042cb7846843c530615015c7bc14aea5ddd",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/technology/manufacturing",
+    "status": 200,
+    "canonical": "https://vsghindia.com/technology/manufacturing",
+    "revision": 1,
+    "hash": "695642fd62aa97de0542a01cd3d00d3354c6c63e2186cf364633abe63305540c",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/applications/aerospace",
+    "status": 200,
+    "canonical": "https://vsghindia.com/applications/aerospace",
+    "revision": 1,
+    "hash": "596be68150934b23bcb1e82ccbbf75d46245c84f6f5d525a97fb9b6387141fc9",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/applications/defense",
+    "status": 200,
+    "canonical": "https://vsghindia.com/applications/defense",
+    "revision": 1,
+    "hash": "83a94a1143aa98ef1afa2289c4c396c58989309e1ae733ca5db2bdaec3daec28",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/applications/space",
+    "status": 200,
+    "canonical": "https://vsghindia.com/applications/space",
+    "revision": 1,
+    "hash": "8fd0c3c135010cca43537efb3ce9ad2320ddf2578951188b7dc06984e580d40a",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/applications/advanced-industrial",
+    "status": 200,
+    "canonical": "https://vsghindia.com/applications/advanced-industrial",
+    "revision": 1,
+    "hash": "729e74b8247902ec32d640d2c7bf2cf75ea161230568cc43846cdb431b45fbcd",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/research/overview",
+    "status": 200,
+    "canonical": "https://vsghindia.com/research/overview",
+    "revision": 1,
+    "hash": "af68a94b643ade1f7f9500063ce4f95aa0c68f747c6f3b36595fd62886351e6e",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/research/research-areas",
+    "status": 200,
+    "canonical": "https://vsghindia.com/research/research-areas",
+    "revision": 1,
+    "hash": "5dd09f891ec4fe4d3784d0fa2d1ae03a5e17aa7d21760a19f3447f81b8c637fb",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/research/publications",
+    "status": 200,
+    "canonical": "https://vsghindia.com/research/publications",
+    "revision": 1,
+    "hash": "75fd3b0a6376e3f8c587190c889527677c979ea9985e51af61b53d4c536f674f",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/business/aerospace-systems-components",
+    "status": 200,
+    "canonical": "https://vsghindia.com/business/aerospace-systems-components",
+    "revision": 1,
+    "hash": "47d1a15710214777d2feb64110dc4c37d5e5ce2c1781ca20c711c5352f96cc47",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/business/imports-exports",
+    "status": 200,
+    "canonical": "https://vsghindia.com/business/imports-exports",
+    "revision": 1,
+    "hash": "14a6d74ec388f63244ece3fbe625b70cb3d69d7f10b935c311a7f67db917ee15",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/business/global-programmes",
+    "status": 200,
+    "canonical": "https://vsghindia.com/business/global-programmes",
+    "revision": 1,
+    "hash": "fff84d105d2f21519a1f2aae92bd58b2eb735712296d8b9ebf6a65d394d01534",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/business",
+    "status": 200,
+    "canonical": "https://vsghindia.com/business",
+    "revision": 1,
+    "hash": "7ba35e84f3fe6d06dbb723c0739f0ba26fab059017a63d8574a7a4cc30498e74",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/contact",
+    "status": 200,
+    "canonical": "https://vsghindia.com/contact",
+    "revision": 1,
+    "hash": "b8bb6337ed9bc341976881aef7f11b97d6c119169568b31659447db71d4ae055",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/careers",
+    "status": 200,
+    "canonical": "https://vsghindia.com/careers",
+    "revision": 1,
+    "hash": "7ad69fa43bdb6fefa044eb7421871665cb1dc21bc9545f890aefd97d8a781794",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/insights",
+    "status": 200,
+    "canonical": "https://vsghindia.com/insights",
+    "revision": 1,
+    "hash": "05d6fef4f1d7b5dd7374a10afc64a1e09d3466bcf1b794ee73a50b43dcd4473d",
+    "images": [],
+    "links": []
+  },
+  {
+    "path": "/sustainability",
+    "status": 200,
+    "canonical": "https://vsghindia.com/sustainability",
+    "revision": 1,
+    "hash": "493afae2fdfa64fd1847239bf406a803157cc032f2631e12b0e5596f7bebe64a",
+    "images": [],
+    "links": []
+  }
+]

@@ -1,4 +1,4 @@
-import { publicRelease } from "@/lib/public-release";
+import { intakeReady } from "@/lib/activation";
 import { receive, DuplicateConflict } from "@/cms/enquiries";
 import { NextResponse } from "next/server";
 import {
@@ -36,7 +36,7 @@ export function GET() {
 
 export async function POST(request: Request) {
   const requestId = contactRequestId();
-  if (publicRelease())
+  if (!(await intakeReady()))
     return response(
       {
         ok: false,

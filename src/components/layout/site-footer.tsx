@@ -2,7 +2,11 @@ import Link from "next/link";
 
 export function SiteFooter({
   links,
+  heading,
+  summary,
 }: {
+  heading: string;
+  summary: string;
   links: readonly { href: string; label: string }[];
 }) {
   return (
@@ -17,12 +21,11 @@ export function SiteFooter({
               VSGH / India Pvt Ltd
             </p>
             <h2 className="font-display text-[clamp(2.5rem,6vw,5.5rem)] font-semibold leading-[.92] tracking-[-.055em]">
-              Engineering, technology & infrastructure.
+              {heading}
             </h2>
           </div>
           <p className="font-mono text-[length:var(--vsgh-text-meta)] leading-6 text-muted">
-            VSGH India Pvt Ltd brings together networking, aerospace, materials
-            research and international trade.
+            {summary}
           </p>
         </div>
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">

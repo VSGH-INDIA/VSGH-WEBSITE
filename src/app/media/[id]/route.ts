@@ -2,7 +2,7 @@ import { publicRelease } from "@/lib/public-release";
 import { launchPartner } from "@/cms/launch-partner";
 import { database } from "@/db/connect";
 export async function GET(
-  _: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
@@ -21,8 +21,15 @@ export async function GET(
   const {
     rows: [r],
   } = await database().query(
-    "SELECT derivative,mime FROM media WHERE id=$1 AND status='APPROVED'",
-    [id],
+    "SELECT coalesce((select bytes from media_sizes where media_id=media.id and width=$2),derivative) derivative,mime FROM media WHERE id=$1 AND status='APPROVED'",
+    [
+      id,
+      Number(new URL(request.url).searchParams.get("w")) === 480
+        ? 480
+        : Number(new URL(request.url).searchParams.get("w")) === 960
+          ? 960
+          : 0,
+    ],
   );
   return r
     ? new Response(new Uint8Array(r.derivative), {

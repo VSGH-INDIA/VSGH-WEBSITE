@@ -1,0 +1,15 @@
+# Workspace design and test observations
+
+The written design brief guided the layout. The named cover reference was unavailable in Downloads. A 240 px white rail groups destinations by permission. The pale blue canvas (#F1F5FC) carries white cards with #D9E2EF dividers, #12213B headings, #475569 secondary text, #1557C0 actions and #E5EFFF selection. The shared Shell uses initials, Lucide icons, role, section finder, local environment indicator and a workspace switch when permitted. IBM sans text uses tabular figures. Navigation becomes a drawer at 960 px. The mail reader stacks at smaller widths. Focus styles and reduced motion are built into workspace.css.
+
+The Overview uses real lead counts, a separate date range for the trend, daily text totals, an IST agenda and links to filtered queues. Only the applicable roles see lead data. People handles invitations, seats and the grant matrix. The editor keeps autosave, undo, conflict handling, an immediate content card and separate full revision previews. The live card approximates content. Use the full preview for layout and image approval. Mail uses a folder list, filters and a reader with reply actions, plus a separate composer. The section finder searches navigation labels. Use each queue's own search for records.
+
+| Width | 2.1 before                       | 2.2 after                              | Mail                           | Homepage editor                  |
+| ----- | -------------------------------- | -------------------------------------- | ------------------------------ | -------------------------------- |
+| 1440  | [Before](images/before-1440.jpg) | [Dashboard](images/dashboard-1440.jpg) | [Sales](images/inbox-1440.jpg) | [Editor](images/editor-1440.jpg) |
+| 1024  | [Before](images/before-1024.jpg) | [Dashboard](images/dashboard-1024.jpg) | [Sales](images/inbox-1024.jpg) | [Editor](images/editor-1024.jpg) |
+| 390   | [Before](images/before-390.jpg)  | [Dashboard](images/dashboard-390.jpg)  | [Sales](images/inbox-390.jpg)  | [Editor](images/editor-390.jpg)  |
+
+Local Chromium sampled one click from the dashboard to the editable title at all three widths. Single baseline samples were 424, 818 and 833 ms. The running candidate measured 844, 840 and 845 ms during concurrent verification. These samples cannot establish a speed improvement. The candidate keeps the primary actions above the chart. At phone width Enter opened navigation and Escape closed it and restored focus.
+
+The six private screens tested were Dashboard, inbox with message, Compose, Mail administration, Mail signup and homepage editor. At 1440, 1280, 1024, 720 landscape, 390, 360 and 320 px, the document stayed within the viewport. Twelve axe scans at 1440 and 390 found no tagged WCAG A/AA violations. A separate editor audit initially failed because the headline heading could be empty. It now renders only with a nonempty headline and passed the rerun. Manual screen reader, zoom, mobile device, keyboard and task review are still needed. See [owner review](OWNER-GUIDE.md).

@@ -1,0 +1,16 @@
+[Unit]
+Description=Encrypted VSGH database and CMS media backup
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=vsgh-backup
+WorkingDirectory=/srv/vsgh/current
+EnvironmentFile=/etc/vsgh/backup.env
+ExecStart=/bin/sh -ec 'exec /usr/bin/node --import tsx scripts/cms/backup.ts backup "/var/backups/vsgh/$(date -u +%%Y%%m%%dT%%H%%M%%SZ).bin"'
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/vsgh
+NoNewPrivileges=true
+ProtectHome=true
+UMask=0077

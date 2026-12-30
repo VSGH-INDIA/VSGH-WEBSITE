@@ -78,6 +78,19 @@ jobs:
             playwright-report
             test-results
           if-no-files-found: warn
+  operations:
+    name: Disposable CMS journey and encrypted recovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run verify:v21
   pagespeed:
     name: Lighthouse budget check
     if: github.event_name == 'workflow_dispatch' && inputs.pagespeed_url != ''

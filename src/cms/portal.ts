@@ -43,7 +43,8 @@ export const portalInput = z.discriminatedUnion("action", [
   }),
   z.strictObject({
     action: z.literal("invite"),
-    subject: z.string().trim().min(1).max(240),
+    email: z.email().max(254),
+    display: z.string().trim().min(2).max(100),
   }),
 ]);
 export async function portfolio(person: Principal, tenant: string) {
@@ -58,19 +59,19 @@ export async function portfolio(person: Principal, tenant: string) {
       manager: m.rows[0].manager as boolean,
       tickets: (
         await c.query(
-          "SELECT id,title,status,category,assigned FROM tickets WHERE tenant_id=$1 ORDER BY created_at DESC",
+          "SELECT id,title,status,category,priority,resolution,owner_id is null customer_managed,coalesce((select display_name from staff where id=tickets.owner_id),assigned) assigned FROM tickets WHERE tenant_id=$1 ORDER BY created_at DESC",
           args,
         )
       ).rows,
       messages: (
         await c.query(
-          "SELECT ticket_id,body,created_at FROM ticket_messages WHERE tenant_id=$1 ORDER BY created_at",
+          "SELECT ticket_id,body,created_at FROM ticket_messages WHERE tenant_id=$1 AND NOT internal ORDER BY created_at",
           args,
         )
       ).rows,
       projects: (
         await c.query(
-          "SELECT id,title,summary,document_name FROM customer_projects WHERE tenant_id=$1",
+          "SELECT id,title,summary,document_name,owner_id is null and lead is null customer_managed,stage,milestones,next_step,completion,starts::text,ends::text FROM customer_projects WHERE tenant_id=$1",
           args,
         )
       ).rows,
@@ -109,15 +110,23 @@ export async function portalChange(
         "INSERT INTO ticket_messages(ticket_id,tenant_id,actor,body) VALUES($1,$2,$3,$4)",
         [t.id, tenant, person.id, d.body],
       );
+      await c.query(
+        "insert into outbox(ticket_id,event_kind,event_key) values($1,'TICKET',$2)",
+        [t.id, "open:" + t.id],
+      );
     } else if (d.action === "message") {
       const result = await c.query(
         "INSERT INTO ticket_messages(ticket_id,tenant_id,actor,body) SELECT id,tenant_id,$3,$4 FROM tickets WHERE id=$1 AND tenant_id=$2 AND status<>'CLOSED'",
         [d.ticket, tenant, person.id, d.body],
       );
       if (!result.rowCount) throw Error("Ticket unavailable");
+      await c.query(
+        "insert into outbox(ticket_id,event_kind,employee,event_key) select id,'TICKET',owner_id,'reply:'||gen_random_uuid()::text from tickets where id=$1 and tenant_id=$2 and owner_id is not null",
+        [d.ticket, tenant],
+      );
     } else if (d.action === "status") {
       const result = await c.query(
-        "UPDATE tickets SET status=$1,assigned=$2 WHERE tenant_id=$3 AND id=$4",
+        "UPDATE tickets SET status=$1,assigned=$2 WHERE tenant_id=$3 AND id=$4 AND owner_id is null",
         [d.status, d.assigned, tenant, d.ticket],
       );
       if (!result.rowCount) throw Error("Ticket unavailable");
@@ -147,8 +156,8 @@ export async function portalChange(
       if (!r.rowCount) throw Error("Agreement unavailable");
     } else if (d.action === "invite") {
       await c.query(
-        "INSERT INTO memberships(issuer,subject,tenant_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING",
-        [person.issuer, d.subject, tenant],
+        "INSERT INTO invitations(issuer,email,tenant_id,display_name,actor) VALUES($1,lower($2),$3,$4,$5)",
+        [person.issuer, d.email, tenant, d.display, person.id],
       );
     }
     await audit(c, person.id, "portal-" + d.action, tenant);

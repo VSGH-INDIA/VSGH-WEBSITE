@@ -34,11 +34,34 @@ async function run() {
     (await post({ ...details, message: "a".repeat(18000) })).status,
     413,
   );
+  const db = database();
+  assert.equal(process.env.VSGH_SYNTHETIC_PARTNER, "1");
+  assert(new URL(process.env.DATABASE_URL!).pathname.endsWith("_v2"));
+  // A post-insert failure must roll back the lead and notification together.
+  await db.query(
+    "create function uat_fail_receipt() returns trigger language plpgsql as $$begin raise exception 'simulated failure';end$$;create trigger uat_no_receipt before insert on enquiry_events for each row execute function uat_fail_receipt()",
+  );
+  try {
+    const offline = await post(details);
+    assert.equal(offline.status, 503);
+    assert(!(await offline.json()).reference);
+    assert.equal(
+      (
+        await db.query("select 1 from enquiries where request_key=$1", [
+          details.requestKey,
+        ])
+      ).rowCount,
+      0,
+    );
+  } finally {
+    await db.query(
+      "drop trigger uat_no_receipt on enquiry_events;drop function uat_fail_receipt()",
+    );
+  }
   const first = await post(details);
   assert.equal(first.status, 201);
   const { reference } = await first.json();
   assert.equal((await (await post(details)).json()).reference, reference);
-  const db = database();
   assert.equal(
     (
       await db.query("SELECT count(*)::int n FROM enquiries WHERE id=$1", [
@@ -61,6 +84,15 @@ async function run() {
     [reference],
   );
   assert.equal(persisted.rows[0].state, "PENDING");
+  assert.equal(
+    (
+      await post({
+        ...details,
+        message: "Changed request content without a fresh key.",
+      })
+    ).status,
+    409,
+  );
   for (let i = 0; i < 5; i++) {
     const r = await post(details);
     if (i === 4) assert.equal(r.status, 429);
