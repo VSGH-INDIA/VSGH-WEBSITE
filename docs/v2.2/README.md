@@ -1,6 +1,8 @@
-# VSGH Website 2.2 · Local owner review
+# VSGH Website 2.2 · Owner-approved development
 
-**29 December 2026 · LOCAL ONLY.** The owner approved 2.1. This record covers the changes since local commit `6380efd`, on `codex/vsgh-2-2-cms-mail`. Nothing was pushed. The production domain still serves the public snapshot at `b598fe80`. Local publishing cannot change it.
+The owner personally reviewed and formally approved Website 2.2 for publication. [Release scope and remaining checks](RELEASE-AND-RECOVERY.md).
+
+**Historical local review · 29 December 2026.** The owner approved 2.1. This record covers the changes since local commit `6380efd`, on `codex/vsgh-2-2-cms-mail`. Nothing was pushed. The production domain still serves the public snapshot at `b598fe80`. Local publishing cannot change it.
 
 The persistent Mac web build runs `93c5eff`. `50947ce` added integration tests. `04e8bfe` added the recovery drill, applied to the local demo. See [the evidence register](ACCEPTANCE.md) for run boundaries. The original public pages, custom CMS, editorial checks, PostgreSQL queue and portal remain. Changes include a shared responsive shell, owner register, independent signup and approvals, per-mailbox permissions, local capture, an Exchange adapter and two transactional identities.
 

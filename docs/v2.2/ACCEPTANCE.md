@@ -1,6 +1,8 @@
 # Acceptance evidence · 29 December 2026
 
-**LOCAL ONLY.** The owner previously approved the 2.1 CMS. No 2.2 human acceptance is recorded. Local PASS refers only to the specific evidence below. External proof cannot be inferred from simulation. Hosted staging and production refer to 2.2. The public 2.0 snapshot was checked separately.
+**Owner decision.** The owner subsequently confirmed personal review and formal approval of Website 2.2. The table preserves the earlier local run. Its human observation column describes evidence collected during that run. Individual employee sign-offs and provider exercises remain separate.
+
+**Historical local evidence.** Local PASS refers only to the specific evidence below. External proof cannot be inferred from simulation. Hosted staging and production refer to 2.2. The public 2.0 snapshot was checked separately.
 
 | ID     | Local   | Hosted staging | Production | Human observation | Evidence and open work                                                                                                                                                                                                    |
 | ------ | ------- | -------------- | ---------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -64,4 +66,4 @@ Each local cell covers open, change flag, reply, inspect Sent, and match the sen
 | Owner and two employees               | Personally perform changed tasks under three separate roles                                                    | Record results and corrections against V22-16.                                                                                                        |
 | Release and recovery owners           | Authorize a window and name the rollback operator after all gates pass                                         | Verify deployment SHA and alias, recheck 51 routes and all live journeys. Record reversible publishing and delivery results.                          |
 
-No external invitation, DNS change, service purchase, Git publication or production write occurred.
+The local rehearsal involved no external invitation, DNS change, service purchase, Git publication or production write.

@@ -1,10 +1,18 @@
 # Release and recovery · no promotion
 
-## Current reference points
+## Owner approval and publication scope
+
+The owner confirmed personal review of the Website 2.2 walkthrough and formally approved development, GitHub publication and release subject to the deployment checks below. The approval covers the Mac demonstration and does not establish separate employee observations, real identity enrollment, mailbox delivery or production recovery. No subscription purchase or plan change was authorized.
+
+The reviewed web build was `93c5effe4fb458e5ac01bd1dab0efc7651b3a417`. Through `6e1d0fd6512cd5c8e5aff5939faccd8512c3b44a` the changes were PostgreSQL integration tests, a fictional local mail recovery fixture, documentation and demonstration images. No application runtime, migration, dependency, build or deployment settings changed in that interval. This release record follows that source on the development branch.
+
+Keep the pull request unmerged until the deployment gates pass. Confirm the live alias, preserve a compatible recovery target and hold automatic domain assignment before staging the exact merged revision. Check the production build and data in isolation, then promote only that verified deployment. Keep private inputs and rehearsal receipts outside the public repository.
+
+## Historical reference points
 
 The public alias vsghindia.com reported READY on Vercel deployment `dpl_3dMSAafD3Sjy5H9ePgA1Fwuj8VdN`, source `b598fe80fd90573fac076ecf600249b8b473039c`. Read-only checks on 29 December 2026 verified all 51 canonical pages, closed admin and portal and no enquiry form. Preserve the deployment and VSGH_PUBLIC_RELEASE_20261218. Any nonempty value including false selects that snapshot. Omit the variable entirely on a separate CMS candidate. The authorized historic source reconciled one published partner and one asset, zero drafts. A fresh exact pinned snapshot test was not run because the original protected projection file was unavailable. Regenerating a derivative from the source did not reproduce the pin. Never change the pin to accommodate it.
 
-The running 2.2 Mac instance is separate from 2.1. The web build uses 93c5eff. The later test and fictional drill commits do not change that web bundle. Run the [local commands](README.md) only on a Mac. Use a private source transfer from the approved revision for hosting. Never copy the local environment, .next output across architectures, captured files or test issuer to production.
+The running 2.2 Mac instance is separate from 2.1. The web build uses 93c5eff. The later test and fictional drill commits do not change that web bundle. Run the [local commands](README.md) only on a Mac. Use the reviewed source revision for hosting. Never copy the local environment, .next output across architectures, captured files or test issuer to production.
 
 ## Reproducible target
 
